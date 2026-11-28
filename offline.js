@@ -60,6 +60,10 @@ self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('escola-professor-luiz-offline-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('message',event=>{
   const data=event.data||{}; const port=event.ports?.[0];
+  if(data.type==='OFFLINE_MANIFEST')event.waitUntil((async()=>{
+    try{const files=await selectedFiles(Array.isArray(data.groups)?data.groups:[]);report(port,{type:'OFFLINE_MANIFEST',ok:true,files})}
+    catch(_){report(port,{type:'OFFLINE_MANIFEST',ok:false,files:[]})}
+  })());
   if(data.type==='CACHE_SELECTION')event.waitUntil((async()=>{
     try{const files=await selectedFiles(Array.isArray(data.groups)?data.groups:[]);const result=await cacheFiles(files,port);report(port,{type:'OFFLINE_DONE',ok:true,...result})}
     catch(_){report(port,{type:'OFFLINE_DONE',ok:false})}
