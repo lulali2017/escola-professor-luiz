@@ -75,7 +75,7 @@
     modal.querySelector('.school-copy-terms').onclick=()=>{const details=modal.querySelector('.school-copy-details');details.hidden=!details.hidden};
     modal.querySelector('.school-copy-later').onclick=()=>{if(modal.querySelector('.school-copy-never').checked)localStorage.setItem(BACKUP_DISMISSED,'1');modal.remove()};
     modal.querySelector('.school-copy-yes').onclick=async()=>{
-      const groups=[...choices.querySelectorAll('input:checked')].map(input=>input.value),yes=modal.querySelector('.school-copy-yes');const info=await storageInfo(),needed=groups.reduce((sum,key)=>sum+OFFLINE_GROUPS[key].mb,0);if(info&&needed>mb(info.livre)){await updateSpace();return}
+      const groups=[...choices.querySelectorAll('input:checked')].map(input=>input.value),yes=modal.querySelector('.school-copy-yes'),needed=groups.reduce((sum,key)=>sum+OFFLINE_GROUPS[key].mb,0);
       /* Celulares e tablets normalmente nao liberam a escolha de uma pasta para sites.
          Nao iniciar cache nem travar a janela quando esse recurso nao existir. */
       if(!window.showDirectoryPicker){
@@ -88,7 +88,9 @@
       yes.disabled=true;yes.textContent='Abrindo escolha de pasta...';
       try{
         if(!window.showDirectoryPicker)throw new Error('sem pasta');
+        /* Precisa ser a primeira acao assincrona: tablets bloqueiam a janela se houver uma espera antes dela. */
         const root=await window.showDirectoryPicker({mode:'readwrite'});
+        const info=await storageInfo();if(info&&needed>mb(info.livre)){yes.disabled=false;yes.textContent='Ativar pasta e copiar itens marcados';status.textContent='Espaco insuficiente para os itens marcados. Escolha menos itens e tente de novo.';return}
         status.textContent='Aguarde: preparando a cópia no aparelho…';modal.querySelector('.school-copy-progress').hidden=false;
         if(!await writeCopy(root,groups,data=>{const percent=data.total?Math.round(data.done/data.total*100):0;modal.querySelector('.school-copy-progress').value=percent;status.textContent='Copiando: '+percent+'% ('+data.done+' de '+data.total+' arquivos)…'}))throw new Error('falhou');
         await db('put',root);modal.remove();
