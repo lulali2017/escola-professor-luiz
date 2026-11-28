@@ -1,0 +1,18 @@
+ESCOLA PROFESSOR LUIZ - COPIA OFFLINE
+
+1. Baixe somente os pacotes que desejar.
+2. No Android, abra Arquivos ou Meus Arquivos e entre em Downloads.
+3. Toque no arquivo ZIP e escolha Extrair.
+4. Escolha Documentos ou o cartao de memoria, se ele aparecer no aparelho.
+5. Crie a pasta bkp_esc e extraia os arquivos dentro dela.
+
+IMPORTANTE
+
+O navegador do celular protege as pastas do aparelho. Por isso a Escola Professor Luiz
+nao consegue abrir automaticamente a pasta bkp_esc. Para o estudo offline do site,
+use tambem a opcao Preparar estudo offline dentro da escola: ela guarda os itens no
+navegador e permite abrir o material mais rapido, inclusive sem internet apos o
+primeiro carregamento.
+
+A pasta bkp_esc e uma copia pessoal de seguranca. Quando houver atualizacao da escola,
+baixe a versao nova dos pacotes desejados.
