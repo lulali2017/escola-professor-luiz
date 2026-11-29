@@ -1,13 +1,14 @@
 /* Cópia offline da Escola Professor Luiz.
    Só baixa conteúdos escolhidos pelo aluno na janela de autorização. */
-const CACHE='escola-professor-luiz-offline-v11';
+const CACHE='escola-professor-luiz-offline-v12';
 const CORE=[
   './','./index.html','./ui-preferences.js','./laranjinha.js','./laranjinha.css',
   './campus-predios.js','./campus-predios.css','./partitura-predio.js','./partitura-predio.css',
   './partitura-andares.js','./partitura-andares.css','./progresso-predios.js','./progresso-predios.css',
   './escola-integracoes.js','./escola-acessibilidade.css','./acessorios-palhetas.js','./acessorios-palhetas.css',
   './primeira-nota/','./primeira-nota/index.html','./primeira-nota-compasso/','./primeira-nota-compasso/index.html',
-  './treinador-dedilhado/','./treinador-dedilhado/index.html','./repertorio-interativo/','./repertorio-interativo/index.html'
+  './treinador-dedilhado/','./treinador-dedilhado/index.html','./repertorio-interativo/','./repertorio-interativo/index.html',
+  './jogo-notas/','./jogo-notas/index.html'
 ];
 const TEXT_SOURCES=[...CORE.filter(url=>/\.(?:html|js|css)$/.test(url)),'./index.html'];
 const visualPattern=/(?:src|href|url\()\s*["']?([^"'()\s]+\.(?:png|jpe?g|gif|webp|svg|mp4)(?:\?[^"'()\s]*)?)/gi;

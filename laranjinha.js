@@ -4,6 +4,7 @@
   const KEY='escola_laranjinha_memoria_v1';
   const POSITION_KEY='escola_laranjinha_posicao_v1';
   const SIZE_KEY='escola_laranjinha_tamanho_v2';
+  const VOICE_KEY='escola_laranjinha_voz_v1';
   let memoria=[];
   /* Índice local dos ambientes da própria escola: não envia perguntas nem
      dados do aluno para fora do aplicativo. */
@@ -57,6 +58,30 @@
       if(score>bestScore&&sentence.length>32&&sentence.length<600){best=sentence.trim();bestScore=score}
     }
     return best;
+  }
+  function explainInSchool(question){
+    const original=clean(question), normalized=original.toLocaleLowerCase('pt-BR');
+    const topic=original.replace(/^(o que( é| sao)?|para que serve|como usar|onde usar|explique|me explique)\s+/i,'').trim()||'este assunto';
+    const hit=findInSchool(original);
+    const basics={
+      nota:'Uma nota musical é um som com altura definida. No violão, ela aparece quando uma corda vibra solta ou pressionada em uma casa.',
+      ritmo:'Ritmo organiza a duração dos sons e dos silêncios. Ele mostra quando cada nota começa e quanto tempo ela permanece.',
+      compasso:'Compasso é o grupo regular de pulsos da música. Em 4/4, por exemplo, cada grupo reúne quatro tempos.',
+      cifra:'Cifra é o nome abreviado do acorde, como C, Am ou G7. Ela indica qual harmonia deve acompanhar a música.',
+      tablatura:'Tablatura mostra em qual corda e em qual casa tocar. É uma leitura prática do braço do violão.',
+      pestana:'Pestana é quando um dedo, normalmente o indicador, pressiona duas ou mais cordas ao mesmo tempo.',
+      acorde:'Acorde é a união de notas tocadas juntas. Ele cria a base harmônica sobre a qual a melodia pode acontecer.',
+      escala:'Escala é uma sequência organizada de notas. Ela ajuda a localizar sons, formar melodias e entender acordes.',
+      afinacao:'Afinação é o ajuste da altura das cordas para que cada uma produza a nota esperada.',
+      dedilhado:'Dedilhado é a organização dos dedos da mão direita para tocar cordas em sequência, com controle de volume e ritmo.',
+      palheta:'Palheta é uma peça segurada entre polegar e indicador para atacar as cordas com mais definição e volume.'
+    };
+    const key=Object.keys(basics).find(item=>normalized.includes(item));
+    const definition=key?basics[key]:'Este é um conceito musical que deve ser entendido primeiro pelo som, depois pela leitura e pela prática lenta no instrumento.';
+    const use=key==='nota'?'Serve para formar melodias, acordes e para você saber qual som produzir no violão.':key==='cifra'?'Serve para acompanhar canções e trocar acordes no momento certo.':key==='tablatura'?'Serve para aprender músicas visualizando exatamente a corda e a casa.':key==='compasso'||key==='ritmo'?'Serve para manter a música organizada e tocar junto com outras pessoas.':'Serve para tocar com mais segurança, entender a música e praticar com objetivo.';
+    const practice=key==='nota'?'Comece pelas cordas soltas e diga o nome do som antes de tocar.':key==='cifra'?'Monte um acorde simples, toque quatro pulsos lentos e só depois troque para o próximo.':key==='tablatura'?'Leia uma posição por vez: corda, casa e duração.':key==='ritmo'||key==='compasso'?'Bata o pé no pulso, conte em voz baixa e toque devagar com metrônomo.':'Procure a aula relacionada na escola, faça o exemplo devagar e repita até o som sair limpo.';
+    const source=hit?'\n\nNa escola encontrei também:\n“'+hit+'”':'';
+    return 'Sobre '+topic+':\n\nO que é: '+definition+'\n\nPara que serve: '+use+'\n\nComo e onde usar: '+practice+source+'\n\nSe quiser, posso ampliar este assunto na internet.';
   }
   /* Cópia local do aluno: reúne o progresso e preferências deste navegador. */
   const BACKUP_READY='escola_professor_luiz_copia_local_v1';
@@ -125,6 +150,22 @@
     const panel=document.createElement('aside'); panel.id='laranjinhaPanel'; panel.className='laranjinha-panel'; panel.setAttribute('aria-label','Laranjinha, assistente de música');
     panel.innerHTML='<div class="laranjinha-head"><div class="laranjinha-cat"><img src="assets/laranjinha-gatinho-cesta.png" alt="Laranjinha acordado em sua cesta"></div><div><b>Laranjinha</b><small>Assistente de música de toda a escola</small></div><button class="laranjinha-close" title="Fazer Laranjinha sair">Sair ×</button></div><div class="laranjinha-log" aria-live="polite"></div><div class="laranjinha-actions"><button data-l="course">🔎 Procurar na escola</button><button data-l="web" class="secondary">🌐 Ampliar na internet</button><button data-l="folder" class="secondary">💾 Salvar no aparelho</button><button data-l="import" class="secondary">📂 Restaurar cópia</button></div><p class="laranjinha-tip">Escreva ou fale. Primeiro procuro em toda a Escola Professor Luiz; depois você pode ampliar na internet.</p><div class="laranjinha-compose"><input maxlength="360" placeholder="Pergunte sobre música..." aria-label="Pergunta ao Laranjinha"><button class="laranjinha-mic" title="Falar com Laranjinha" aria-label="Falar com Laranjinha">🎙</button><button class="laranjinha-send">Enviar</button></div>';
     document.body.append(launch,panel);
+    /* Painel maior, ajustável e com escolha entre voz e conversa escrita. */
+    const oldInput=panel.querySelector('.laranjinha-compose input');
+    const questionBox=document.createElement('textarea');
+    questionBox.maxLength=600;
+    questionBox.placeholder='Ex.: O que é nota musical e como usar no violão?';
+    questionBox.setAttribute('aria-label','Pergunta ao Laranjinha');
+    oldInput.replaceWith(questionBox);
+    const head=panel.querySelector('.laranjinha-head');
+    const voiceControl=document.createElement('button');
+    voiceControl.type='button';voiceControl.className='laranjinha-voice';
+    const minimizeControl=document.createElement('button');
+    minimizeControl.type='button';minimizeControl.className='laranjinha-minimize';minimizeControl.textContent='−';minimizeControl.title='Diminuir conversa';
+    head.insertBefore(voiceControl,head.querySelector('.laranjinha-close'));
+    head.insertBefore(minimizeControl,head.querySelector('.laranjinha-close'));
+    panel.querySelector('[data-l="course"]').textContent='🔎 Pesquisar e explicar';
+    panel.querySelector('.laranjinha-tip').textContent='Escreva ou fale um tema: explico o que é, para que serve, como e onde usar. Arraste a borda inferior direita para ajustar a conversa.';
     const sizeControls=document.createElement('div');
     sizeControls.className='laranjinha-size-controls';
     sizeControls.title='Ajustar tamanho do Laranjinha';
@@ -184,7 +225,15 @@
       if(!justDragged)return;
       justDragged=false; event.preventDefault(); event.stopImmediatePropagation();
     },true);
-    const log=panel.querySelector('.laranjinha-log'), input=panel.querySelector('input');
+    const log=panel.querySelector('.laranjinha-log'), input=panel.querySelector('textarea');
+    let voiceActive=localStorage.getItem(VOICE_KEY)!=='off';
+    function updateVoice(){voiceControl.textContent=voiceActive?'🔊 Voz':'🔇 Só chat';voiceControl.title=voiceActive?'Desligar voz: continuar somente por conversa escrita':'Ligar a voz do Laranjinha';voiceControl.setAttribute('aria-pressed',String(voiceActive))}
+    updateVoice();
+    /* Toda fala respeita a escolha "Só chat", inclusive mensagens automáticas. */
+    const spokenSay=say;
+    say=(text,who='bot',voice=false)=>spokenSay(text,who,voice&&voiceActive);
+    voiceControl.onclick=()=>{voiceActive=!voiceActive;localStorage.setItem(VOICE_KEY,voiceActive?'on':'off');if(!voiceActive&&'speechSynthesis'in window)speechSynthesis.cancel();updateVoice()};
+    minimizeControl.onclick=()=>{panel.classList.toggle('compact');minimizeControl.textContent=panel.classList.contains('compact')?'□':'−';minimizeControl.title=panel.classList.contains('compact')?'Abrir conversa':'Diminuir conversa'};
     function say(text,who='bot',voice=false){const bubble=document.createElement('div');bubble.className='laranjinha-msg '+who;bubble.textContent=text;log.appendChild(bubble);log.scrollTop=log.scrollHeight;if(voice&&'speechSynthesis'in window){speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='pt-BR';utterance.rate=1.05;utterance.pitch=1.15;speechSynthesis.speak(utterance)}}
     function answer(value){const question=clean(value);if(!question)return;say(question,'user');const hit=findInSchool(question);const reply=hit?'Encontrei esta informação na Escola Professor Luiz:\n\n'+hit+'\n\nPosso explicar com palavras mais simples ou você pode ampliar na internet.':'Ainda não encontrei uma resposta clara no material da escola. Use “Ampliar na internet” para pesquisar outras fontes ou guarde esta dúvida para estudar depois.';memoria.push({pergunta:question,resposta:reply,data:new Date().toISOString(),pagina:document.title});save();say(reply,'bot',true)}
     async function backup(){const data=JSON.stringify({nome:'Conhecimentos do Laranjinha',criadoEm:new Date().toISOString(),conhecimentos:memoria},null,2);try{if(!window.showDirectoryPicker)throw new Error('sem pasta');const root=await window.showDirectoryPicker({mode:'readwrite'});const folder=await root.getDirectoryHandle('Conhecimentos do Laranjinha',{create:true});const file=await folder.getFileHandle('conhecimentos-laranjinha.json',{create:true});const write=await file.createWritable();await write.write(data);await write.close();say('Pronto! Criei a pasta “Conhecimentos do Laranjinha” no local escolhido e salvei sua cópia.','bot',true)}catch(_){const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));link.download='Conhecimentos do Laranjinha - copia.json';link.click();URL.revokeObjectURL(link.href);say('Este navegador não permite criar uma pasta diretamente. Baixei a cópia: salve-a em Documentos ou Arquivos, numa pasta chamada “Conhecimentos do Laranjinha”.','bot',true)}}
@@ -195,6 +244,27 @@
     panel.querySelector('.laranjinha-close').onclick=()=>{panel.classList.remove('open');launch.setAttribute('aria-expanded','false');if('speechSynthesis'in window)speechSynthesis.cancel()};
     panel.querySelector('.laranjinha-send').onclick=()=>{answer(input.value);input.value=''}; input.onkeydown=event=>{if(event.key==='Enter'){answer(input.value);input.value=''}};
     panel.querySelector('.laranjinha-mic').onclick=speech; panel.querySelector('[data-l="course"]').onclick=()=>{if(input.value.trim())answer(input.value);else say('Escreva uma pergunta, por exemplo: “o que é uma pestana?”','bot')}; panel.querySelector('[data-l="web"]').onclick=web; panel.querySelector('[data-l="folder"]').onclick=backup; panel.querySelector('[data-l="import"]').onclick=restore;
+    /* Resposta didática: não apenas localiza uma frase; explica o assunto ao aluno. */
+    const askDetailed=value=>{
+      const question=clean(value);if(!question)return;
+      say(question,'user');
+      const reply=explainInSchool(question);
+      memoria.push({pergunta:question,resposta:reply,data:new Date().toISOString(),pagina:document.title});save();
+      if(voiceActive&&'speechSynthesis'in window){
+        const utterance=new SpeechSynthesisUtterance(reply);utterance.lang='pt-BR';utterance.rate=1.05;utterance.pitch=1.15;speechSynthesis.cancel();speechSynthesis.speak(utterance);
+      }
+      const bubble=document.createElement('div');bubble.className='laranjinha-msg bot';bubble.textContent=reply;log.appendChild(bubble);log.scrollTop=log.scrollHeight;
+    };
+    panel.querySelector('.laranjinha-send').onclick=()=>{askDetailed(input.value);input.value=''};
+    input.onkeydown=event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askDetailed(input.value);input.value=''}};
+    panel.querySelector('[data-l="course"]').onclick=()=>{if(input.value.trim())askDetailed(input.value);else say('Escreva um assunto, por exemplo: “o que é uma nota musical?”','bot')};
+    panel.querySelector('.laranjinha-mic').onclick=()=>{
+      const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!Recognition){say('Seu navegador não oferece fala por aqui. Escreva a pergunta que eu respondo.','bot');return}
+      const recognizer=new Recognition();recognizer.lang='pt-BR';recognizer.interimResults=false;recognizer.maxAlternatives=1;
+      recognizer.onresult=event=>{input.value=event.results[0][0].transcript;askDetailed(input.value);input.value=''};
+      recognizer.onerror=()=>say('Não consegui ouvir agora. Tente novamente ou escreva sua pergunta.','bot');recognizer.start();
+    };
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
