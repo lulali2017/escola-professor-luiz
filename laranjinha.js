@@ -134,6 +134,17 @@
     panel.querySelector('.laranjinha-cat img').src=catImage;
     if('serviceWorker'in navigator)navigator.serviceWorker.register(new URL('offline.js',appRoot)).catch(()=>{});
     offerLocalCopy();
+    function placeLauncher(x,y){
+      launch.style.setProperty('left',Math.max(4,Math.min(window.innerWidth-launch.offsetWidth-4,x))+'px','important');
+      launch.style.setProperty('top',Math.max(4,Math.min(window.innerHeight-launch.offsetHeight-4,y))+'px','important');
+      launch.style.setProperty('right','auto','important');
+      launch.style.setProperty('bottom','auto','important');
+    }
+    function keepLauncherVisible(){
+      if(!launch.style.left)return;
+      const box=launch.getBoundingClientRect();
+      placeLauncher(box.left,box.top);
+    }
     function syncSizeControls(){
       const box=launch.getBoundingClientRect();
       sizeControls.style.left=Math.max(4,Math.min(window.innerWidth-72,box.left+(box.width-62)/2))+'px';
@@ -149,17 +160,18 @@
     const savedSize=Number(localStorage.getItem(SIZE_KEY)||0);
     if(savedSize)applySize(savedSize);
     syncSizeControls();
-    window.addEventListener('resize',syncSizeControls);
+    window.addEventListener('resize',()=>{keepLauncherVisible();syncSizeControls()});
     sizeControls.querySelector('[data-size="smaller"]').onclick=()=>applySize(launch.getBoundingClientRect().width-10,true);
     sizeControls.querySelector('[data-size="larger"]').onclick=()=>applySize(launch.getBoundingClientRect().width+10,true);
     /* O botão pode ser arrastado para qualquer canto e a posição fica salva neste aparelho. */
     try{
       const saved=JSON.parse(localStorage.getItem(POSITION_KEY)||'null');
       if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y)){
-        launch.style.left=saved.x+'px'; launch.style.top=saved.y+'px';
-        launch.style.right='auto'; launch.style.bottom='auto';
+        placeLauncher(saved.x,saved.y);
       }
     }catch(_){}
+    keepLauncherVisible();
+    syncSizeControls();
     let dragging=null,justDragged=false;
     launch.addEventListener('pointerdown',event=>{
       if(event.button!==undefined&&event.button!==0)return;
@@ -174,8 +186,7 @@
       const y=Math.max(4,Math.min(window.innerHeight-launch.offsetHeight-4,event.clientY-dragging.dy));
       const old=launch.getBoundingClientRect();
       if(Math.abs(x-old.left)>3||Math.abs(y-old.top)>3)dragging.moved=true;
-      launch.style.left=x+'px'; launch.style.top=y+'px';
-      launch.style.right='auto'; launch.style.bottom='auto';
+      placeLauncher(x,y);
       syncSizeControls();
     });
     const finishDrag=event=>{
