@@ -1,6 +1,6 @@
 /* Cópia offline da Escola Professor Luiz.
    Só baixa conteúdos escolhidos pelo aluno na janela de autorização. */
-const CACHE='escola-professor-luiz-offline-v8';
+const CACHE='escola-professor-luiz-offline-v9';
 const CORE=[
   './','./index.html','./ui-preferences.js','./laranjinha.js','./laranjinha.css',
   './campus-predios.js','./campus-predios.css','./partitura-predio.js','./partitura-predio.css',
