@@ -28,5 +28,13 @@
   function render(){const n=notes[current];$('#phase').textContent={note:'Fase 1 · nome da nota',tab:'Fase 2 · nota e TAB',selectNote:'Fase 3 · sem alternativas',selectBoth:'Fase 4 · nota e TAB'}[mode];$('#staff').innerHTML=noteSvg(n);$('#question').textContent=mode==='note'?'Qual é esta nota?':mode==='tab'?'Qual é esta nota e onde tocá-la?':mode==='selectNote'?'Escolha o nome correto da nota:':'Escolha a nota e a TAB corretas:';$('#feedback').textContent='';let area='';if(mode==='note'){area=options(shuffled([n.name,...notes.filter(x=>x.name!==n.name).slice(0,2).map(x=>x.name)]),x=>x)}else if(mode==='tab'){area=options(shuffled([n.name+' · '+n.tab,...notes.filter(x=>x.name!==n.name).slice(0,3).map(x=>x.name+' · '+x.tab)]),x=>x)}else if(mode==='selectNote'){area=`<div class="answer-selects"><select id="notePick"><option value="">Escolha a nota</option>${['Dó','Ré','Mi','Fá','Sol','Lá','Si'].map(x=>`<option>${x}</option>`).join('')}</select></div><button class="send" id="confirm">Conferir resposta</button>`}else area=`<div class="answer-selects"><select id="notePick"><option value="">Escolha a nota</option>${['Dó','Ré','Mi','Fá','Sol','Lá','Si'].map(x=>`<option>${x}</option>`).join('')}</select><select id="tabPick"><option value="">Escolha a TAB</option>${notes.map(x=>`<option>${x.tab}</option>`).join('')}</select></div><button class="send" id="confirm">Conferir resposta</button>`;$('#answerArea').innerHTML=area;$('#help').textContent=mode==='note'?'Dica: conte as linhas e os espaços de baixo para cima, usando a clave de sol como referência.':mode==='tab'?'Dica: a TAB diz a corda e a casa. Leia primeiro a nota na pauta e depois confirme no violão.':'Dica: se errar, volte para a fase anterior e reconstrua a relação entre pauta, nome e posição.';if(mode==='note')document.querySelectorAll('.options button').forEach(b=>b.onclick=()=>{play(n);b.classList.add(b.dataset.v===n.name?'ok':'no');check(b.dataset.v)});if(mode==='tab')document.querySelectorAll('.options button').forEach(b=>b.onclick=()=>{play(n);const[vname,...rest]=b.dataset.v.split(' · ');check(vname,rest.join(' · '))});if(mode==='selectNote'||mode==='selectBoth')$('#confirm').onclick=()=>{play(n);check($('#notePick').value,mode==='selectBoth'?$('#tabPick').value:null)}}
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));render()});render();
   </script>
-  <script src="../laranjinha.js?v=13"></script>
+<script>
+  // Dentro da Escola, existe apenas o Laranjinha geral para não duplicar o mascote.
+  // Ao abrir este jogo sozinho, o Laranjinha próprio continua disponível.
+  if (!new URLSearchParams(location.search).has('incorporado')) {
+    const laranjinha = document.createElement('script');
+    laranjinha.src = '../laranjinha.js?v=13';
+    document.body.appendChild(laranjinha);
+  }
+</script>
 </body></html>
