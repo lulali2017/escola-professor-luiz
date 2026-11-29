@@ -13,14 +13,15 @@
   document.head.appendChild(localCopyStyle);
   const catStyle=document.createElement('style');
   catStyle.textContent=`
-    .laranjinha-launcher{right:24px!important;bottom:235px!important;width:74px!important;height:74px!important;padding:0!important;overflow:hidden!important;background:#fffaf0!important;border-radius:50%!important}
+    .laranjinha-launcher{right:24px!important;bottom:235px!important;width:94px!important;height:94px!important;padding:0!important;overflow:hidden!important;background:#fffaf0!important;border-radius:50%!important}
     .laranjinha-launcher img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.18);transition:transform .35s ease,filter .35s ease}
     .laranjinha-launcher:hover img,.laranjinha-launcher.is-awake img{transform:scale(1.3);filter:brightness(1.1)}
     .laranjinha-launcher.is-awake{animation:laranjinha-awake .7s ease both}
     .laranjinha-cat{overflow:hidden!important;background:#fffaf0!important}
     .laranjinha-cat img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.16)}
     @keyframes laranjinha-awake{0%{transform:scale(.86)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-    @media(max-width:700px){.laranjinha-launcher{right:13px!important;bottom:220px!important;width:64px!important;height:64px!important}}
+    @media(max-width:900px){.laranjinha-launcher{right:15px!important;bottom:220px!important;width:82px!important;height:82px!important}}
+    @media(max-width:430px){.laranjinha-launcher{right:12px!important;bottom:205px!important;width:64px!important;height:64px!important}}
   `;
   document.head.appendChild(catStyle);
   const schoolPages=['index.html','aulas_interativas/aprofundamento_teoria_pratica.html','primeira-nota/index.html','primeira-nota-compasso/index.html','treinador-dedilhado/index.html','repertorio-interativo/index.html'];
