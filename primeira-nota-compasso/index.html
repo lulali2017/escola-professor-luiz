@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0d564e">
   <title>Complete o compasso</title>
   <link rel="stylesheet" href="compasso.css?v=20261127-1">
+  <link rel="stylesheet" href="importar-partitura.css?v=1">
 </head>
 <body>
   <main class="app" aria-live="polite">
@@ -38,6 +39,14 @@
       </label>
     </section>
 
+    <section class="score-source" aria-label="Escolher partitura">
+      <div><b>Usar outra partitura</b><small>Abra uma partitura da Biblioteca ou selecione um arquivo do seu aparelho.</small></div>
+      <button type="button" id="openLibrary" class="secondary">Biblioteca de partituras</button>
+      <label class="file-button" for="scoreFile">Abrir MusicXML / MXL / PDF</label>
+      <input id="scoreFile" type="file" accept=".musicxml,.xml,.mxl,.pdf,application/pdf,application/vnd.recordare.musicxml+xml" hidden>
+    </section>
+    <p id="importInfo" class="import-info" aria-live="polite">MusicXML abre para prática. Arquivo MXL ou PDF é mantido no aparelho: PDFs precisam ser convertidos e revisados antes de virar notas tocáveis.</p>
+
     <section class="actions">
       <button id="demo" class="secondary">▶ Ouvir demonstração</button>
       <button id="start" class="primary">▶ Começar compasso</button>
@@ -67,7 +76,8 @@
     <div class="metro-visual"><img src="../treinador-dedilhado/metronomo-classico-sem-haste.png" alt="Metrônomo clássico"><i class="pendulum"><b></b></i><span>40<br>60<br>80<br>100<br>120<br>160</span></div>
     <strong>Metrônomo</strong><small id="metroLabel">som e imagem · 72 BPM</small>
   </aside>
-  <script src="compasso.js?v=20261127-2"></script>
+  <script src="../vendor/fflate.min.js"></script>
+  <script src="compasso.js?v=20261129-1"></script>
 </body>
 <link rel="stylesheet" href="../laranjinha.css?v=12"><script src="../laranjinha.js?v=12"></script>
 </html>
