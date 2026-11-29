@@ -20,14 +20,14 @@
     .laranjinha-launcher.is-awake{animation:laranjinha-awake .7s ease both}
     .laranjinha-cat{overflow:hidden!important;background:#fffaf0!important}
     .laranjinha-cat img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.16)}
-    .laranjinha-size-controls{position:fixed;right:19px;bottom:208px;z-index:2147482001;display:flex;gap:4px;padding:4px;border:2px solid #efb73d;border-radius:16px;background:#123e38;box-shadow:0 5px 16px #0006}
+    .laranjinha-size-controls{position:fixed;right:18px;top:88px;z-index:2147482001;display:flex;align-items:center;gap:6px;padding:5px 7px;border:2px solid #efb73d;border-radius:16px;background:#123e38;color:#fff7df;box-shadow:0 5px 16px #0006;font-size:12px;font-weight:900;white-space:nowrap}
     .laranjinha-size-controls button{width:30px;height:30px;border:0;border-radius:9px;background:#fff7df;color:#16463b;font-size:21px;font-weight:900;line-height:1;cursor:pointer}
     .laranjinha-size-controls button:hover{background:#ffd36b}
     @keyframes laranjinha-awake{0%{transform:scale(.86)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
     @media(max-width:900px){.laranjinha-launcher{right:15px!important;bottom:220px!important;width:82px!important;height:82px!important}}
-    @media(max-width:900px){.laranjinha-size-controls{right:11px;bottom:185px}.laranjinha-size-controls button{width:28px;height:28px}}
+    @media(max-width:900px){.laranjinha-size-controls{right:10px;top:70px}.laranjinha-size-controls button{width:28px;height:28px}}
     @media(max-width:430px){.laranjinha-launcher{right:12px!important;bottom:205px!important;width:64px!important;height:64px!important}}
-    @media(max-width:430px){.laranjinha-size-controls{right:8px;bottom:171px;padding:3px}.laranjinha-size-controls button{width:25px;height:25px;font-size:18px}}
+    @media(max-width:430px){.laranjinha-size-controls{right:7px;top:58px;padding:3px;font-size:10px}.laranjinha-size-controls button{width:25px;height:25px;font-size:18px}}
   `;
   document.head.appendChild(catStyle);
   const schoolPages=['index.html','aulas_interativas/aprofundamento_teoria_pratica.html','primeira-nota/index.html','primeira-nota-compasso/index.html','treinador-dedilhado/index.html','repertorio-interativo/index.html'];
@@ -128,7 +128,7 @@
     const sizeControls=document.createElement('div');
     sizeControls.className='laranjinha-size-controls';
     sizeControls.title='Ajustar tamanho do Laranjinha';
-    sizeControls.innerHTML='<button type="button" data-size="smaller" aria-label="Diminuir Laranjinha">−</button><button type="button" data-size="larger" aria-label="Aumentar Laranjinha">+</button>';
+    sizeControls.innerHTML='<span>Laranjinha · ajustes</span><button type="button" data-size="smaller" aria-label="Diminuir Laranjinha">−</button><button type="button" data-size="larger" aria-label="Aumentar Laranjinha">+</button>';
     document.body.appendChild(sizeControls);
     const catImage=new URL('assets/laranjinha-gatinho-cesta.png',appRoot).href;
     launch.querySelector('img').src=catImage;
@@ -137,7 +137,7 @@
     offerLocalCopy();
     function changeSize(amount){
       const current=Math.round(launch.getBoundingClientRect().width);
-      const size=Math.max(56,Math.min(150,current+amount));
+      const size=Math.max(56,Math.min(210,current+amount));
       launch.style.setProperty('width',size+'px','important');
       launch.style.setProperty('height',size+'px','important');
       try{localStorage.setItem(SIZE_KEY,String(size))}catch(_){}
