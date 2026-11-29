@@ -3,6 +3,7 @@
   if(window.__laranjinhaLoaded)return; window.__laranjinhaLoaded=true;
   const KEY='escola_laranjinha_memoria_v1';
   const POSITION_KEY='escola_laranjinha_posicao_v1';
+  const SIZE_KEY='escola_laranjinha_tamanho_v1';
   let memoria=[];
   /* Índice local dos ambientes da própria escola: não envia perguntas nem
      dados do aluno para fora do aplicativo. */
@@ -19,9 +20,13 @@
     .laranjinha-launcher.is-awake{animation:laranjinha-awake .7s ease both}
     .laranjinha-cat{overflow:hidden!important;background:#fffaf0!important}
     .laranjinha-cat img{width:100%;height:100%;display:block;object-fit:cover;transform:scale(1.16)}
+    .laranjinha-size-controls{position:fixed;z-index:2147482001;display:flex;gap:4px;padding:4px;border:2px solid #efb73d;border-radius:16px;background:#123e38;box-shadow:0 5px 16px #0006;transition:opacity .2s ease}
+    .laranjinha-size-controls button{width:29px;height:29px;border:0;border-radius:9px;background:#fff7df;color:#16463b;font-size:21px;font-weight:900;line-height:1;cursor:pointer}
+    .laranjinha-size-controls button:hover{background:#ffd36b}
+    .laranjinha-size-controls.is-hidden{opacity:0;pointer-events:none}
     @keyframes laranjinha-awake{0%{transform:scale(.86)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
     @media(max-width:900px){.laranjinha-launcher{right:15px!important;bottom:220px!important;width:82px!important;height:82px!important}}
-    @media(max-width:430px){.laranjinha-launcher{right:12px!important;bottom:205px!important;width:64px!important;height:64px!important}}
+    @media(max-width:430px){.laranjinha-launcher{right:12px!important;bottom:205px!important;width:64px!important;height:64px!important}.laranjinha-size-controls button{width:27px;height:27px;font-size:19px}}
   `;
   document.head.appendChild(catStyle);
   const schoolPages=['index.html','aulas_interativas/aprofundamento_teoria_pratica.html','primeira-nota/index.html','primeira-nota-compasso/index.html','treinador-dedilhado/index.html','repertorio-interativo/index.html'];
@@ -119,11 +124,34 @@
     const panel=document.createElement('aside'); panel.id='laranjinhaPanel'; panel.className='laranjinha-panel'; panel.setAttribute('aria-label','Laranjinha, assistente de música');
     panel.innerHTML='<div class="laranjinha-head"><div class="laranjinha-cat"><img src="assets/laranjinha-gatinho-cesta.png" alt="Laranjinha acordado em sua cesta"></div><div><b>Laranjinha</b><small>Assistente de música de toda a escola</small></div><button class="laranjinha-close" title="Fazer Laranjinha sair">Sair ×</button></div><div class="laranjinha-log" aria-live="polite"></div><div class="laranjinha-actions"><button data-l="course">🔎 Procurar na escola</button><button data-l="web" class="secondary">🌐 Ampliar na internet</button><button data-l="folder" class="secondary">💾 Salvar no aparelho</button><button data-l="import" class="secondary">📂 Restaurar cópia</button></div><p class="laranjinha-tip">Escreva ou fale. Primeiro procuro em toda a Escola Professor Luiz; depois você pode ampliar na internet.</p><div class="laranjinha-compose"><input maxlength="360" placeholder="Pergunte sobre música..." aria-label="Pergunta ao Laranjinha"><button class="laranjinha-mic" title="Falar com Laranjinha" aria-label="Falar com Laranjinha">🎙</button><button class="laranjinha-send">Enviar</button></div>';
     document.body.append(launch,panel);
+    const sizeControls=document.createElement('div');
+    sizeControls.className='laranjinha-size-controls';
+    sizeControls.setAttribute('aria-label','Ajustar tamanho do Laranjinha');
+    sizeControls.innerHTML='<button type="button" data-size="smaller" title="Diminuir Laranjinha" aria-label="Diminuir Laranjinha">−</button><button type="button" data-size="larger" title="Aumentar Laranjinha" aria-label="Aumentar Laranjinha">+</button>';
+    document.body.appendChild(sizeControls);
     const catImage=new URL('assets/laranjinha-gatinho-cesta.png',appRoot).href;
     launch.querySelector('img').src=catImage;
     panel.querySelector('.laranjinha-cat img').src=catImage;
     if('serviceWorker'in navigator)navigator.serviceWorker.register(new URL('offline.js',appRoot)).catch(()=>{});
     offerLocalCopy();
+    function syncSizeControls(){
+      const box=launch.getBoundingClientRect();
+      sizeControls.style.left=Math.max(4,Math.min(window.innerWidth-72,box.left+(box.width-62)/2))+'px';
+      sizeControls.style.top=Math.max(4,box.bottom+6)+'px';
+    }
+    function applySize(value,saveSize=false){
+      const size=Math.max(52,Math.min(150,Math.round(Number(value)||94));
+      launch.style.width=size+'px';
+      launch.style.height=size+'px';
+      if(saveSize)localStorage.setItem(SIZE_KEY,String(size));
+      requestAnimationFrame(syncSizeControls);
+    }
+    const savedSize=Number(localStorage.getItem(SIZE_KEY)||0);
+    if(savedSize)applySize(savedSize);
+    syncSizeControls();
+    window.addEventListener('resize',syncSizeControls);
+    sizeControls.querySelector('[data-size="smaller"]').onclick=()=>applySize(launch.getBoundingClientRect().width-10,true);
+    sizeControls.querySelector('[data-size="larger"]').onclick=()=>applySize(launch.getBoundingClientRect().width+10,true);
     /* O botão pode ser arrastado para qualquer canto e a posição fica salva neste aparelho. */
     try{
       const saved=JSON.parse(localStorage.getItem(POSITION_KEY)||'null');
@@ -148,12 +176,14 @@
       if(Math.abs(x-old.left)>3||Math.abs(y-old.top)>3)dragging.moved=true;
       launch.style.left=x+'px'; launch.style.top=y+'px';
       launch.style.right='auto'; launch.style.bottom='auto';
+      syncSizeControls();
     });
     const finishDrag=event=>{
       if(!dragging)return;
       justDragged=dragging.moved;
       const box=launch.getBoundingClientRect();
       localStorage.setItem(POSITION_KEY,JSON.stringify({x:Math.round(box.left),y:Math.round(box.top)}));
+      syncSizeControls();
       dragging=null;
       launch.releasePointerCapture?.(event.pointerId);
     };
@@ -172,6 +202,8 @@
     function speech(){const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){say('Seu navegador não oferece fala por aqui. Escreva a pergunta que eu respondo.','bot',true);return}const recognizer=new Recognition();recognizer.lang='pt-BR';recognizer.interimResults=false;recognizer.maxAlternatives=1;recognizer.onresult=event=>{input.value=event.results[0][0].transcript;answer(input.value);input.value=''};recognizer.onerror=()=>say('Não consegui ouvir agora. Tente novamente ou escreva sua pergunta.','bot');recognizer.start()}
     launch.onclick=()=>{launch.classList.add('is-awake');setTimeout(()=>launch.classList.remove('is-awake'),750);panel.classList.add('open');launch.setAttribute('aria-expanded','true');if(!log.children.length)say('Olá! Eu sou o Laranjinha. Acordei para ajudar. Procuro primeiro em toda a Escola Professor Luiz. Posso ajudar com violão, partitura, cifras, tablatura, ritmo e teoria.','bot',true)};
     panel.querySelector('.laranjinha-close').onclick=()=>{panel.classList.remove('open');launch.setAttribute('aria-expanded','false');if('speechSynthesis'in window)speechSynthesis.cancel()};
+    launch.addEventListener('click',()=>sizeControls.classList.add('is-hidden'));
+    panel.querySelector('.laranjinha-close').addEventListener('click',()=>sizeControls.classList.remove('is-hidden'));
     panel.querySelector('.laranjinha-send').onclick=()=>{answer(input.value);input.value=''}; input.onkeydown=event=>{if(event.key==='Enter'){answer(input.value);input.value=''}};
     panel.querySelector('.laranjinha-mic').onclick=speech; panel.querySelector('[data-l="course"]').onclick=()=>{if(input.value.trim())answer(input.value);else say('Escreva uma pergunta, por exemplo: “o que é uma pestana?”','bot')}; panel.querySelector('[data-l="web"]').onclick=web; panel.querySelector('[data-l="folder"]').onclick=backup; panel.querySelector('[data-l="import"]').onclick=restore;
   }
