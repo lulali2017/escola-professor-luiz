@@ -137,14 +137,14 @@
     offerLocalCopy();
     function changeSize(amount){
       const current=Math.round(launch.getBoundingClientRect().width);
-      const size=Math.max(56,Math.min(210,current+amount));
+      const size=Math.max(56,Math.min(280,current+amount));
       launch.style.setProperty('width',size+'px','important');
       launch.style.setProperty('height',size+'px','important');
       try{localStorage.setItem(SIZE_KEY,String(size))}catch(_){}
     }
     try{const savedSize=Number(localStorage.getItem(SIZE_KEY)||0);if(savedSize)changeSize(savedSize-Math.round(launch.getBoundingClientRect().width))}catch(_){}
-    sizeControls.querySelector('[data-size="smaller"]').onclick=event=>{event.preventDefault();event.stopPropagation();changeSize(-10)};
-    sizeControls.querySelector('[data-size="larger"]').onclick=event=>{event.preventDefault();event.stopPropagation();changeSize(10)};
+    sizeControls.querySelector('[data-size="smaller"]').onclick=event=>{event.preventDefault();event.stopPropagation();changeSize(-16)};
+    sizeControls.querySelector('[data-size="larger"]').onclick=event=>{event.preventDefault();event.stopPropagation();changeSize(16)};
     /* O botão pode ser arrastado para qualquer canto e a posição fica salva neste aparelho. */
     try{
       const saved=JSON.parse(localStorage.getItem(POSITION_KEY)||'null');
