@@ -86,6 +86,10 @@
   /* Cópia local do aluno: reúne o progresso e preferências deste navegador. */
   const BACKUP_READY='escola_professor_luiz_copia_local_v1';
   const BACKUP_DISMISSED='escola_professor_luiz_copia_local_nao_perguntar_v1';
+  const BACKUP_GROUPS='escola_professor_luiz_copia_grupos_v1';
+  const BACKUP_REVISION='escola_professor_luiz_copia_revisao_v1';
+  /* Altere este código sempre que houver arquivos novos para a cópia local. */
+  const LOCAL_COPY_REVISION='2026-11-30-1';
   const DB_NAME='escola-professor-luiz-dados-locais';
   const OFFLINE_GROUPS={essencial:{nome:'Escola e aulas essenciais',mb:10,detalhe:'corredores, portas, aulas e funcionamento básico'},visuais:{nome:'Imagens e personagens',mb:58,detalhe:'fotos, ilustrações, avatares e ambientes'},partituras:{nome:'Biblioteca de partituras',mb:42,detalhe:'acervo de partituras e arquivos para tocar'},materiais:{nome:'Apostilas e materiais de consulta',mb:30,detalhe:'materiais didáticos disponíveis na escola'}};
   const DOWNLOAD_PACKAGES={essencial:{file:'escola-essencial.zip',label:'Escola e aulas essenciais',size:'12,9 MB'},visuais:{file:'imagens-e-personagens.zip',label:'Imagens e personagens',size:'56,9 MB'},partituras:{file:'biblioteca-de-partituras.zip',label:'Biblioteca de partituras',size:'40,7 MB'},materiais:{file:'apostilas-e-materiais.zip',label:'Apostilas e materiais',size:'27,9 MB'}};
@@ -101,11 +105,32 @@
   /* A versao abaixo substitui a antiga: alem do historico, grava os arquivos marcados na pasta escolhida. */
   async function writeCopy(root,groups=['essencial'],progress=()=>{}){try{const folder=await root.getDirectoryHandle('Escola Professor Luiz - dados do aluno',{create:true});const file=await folder.getFileHandle('meu-progresso-e-historico.json',{create:true});const writer=await file.createWritable();await writer.write(studentData());await writer.close();const info=await folder.getFileHandle('LEIA-ME - Escola Professor Luiz.txt',{create:true});const infoWriter=await info.createWritable();await infoWriter.write('ESCOLA PROFESSOR LUIZ\n\nEsta pasta guarda o progresso e o historico pessoal deste aluno. Os itens escolhidos ficam na pasta Escola Professor Luiz - conteudo offline.');await infoWriter.close();if(groups.length){const copied=await copySelectedFiles(root,groups,progress);if(!copied.total||copied.failed===copied.total)throw new Error('copy');const cached=await prepareOffline(groups,()=>{});if(!cached)throw new Error('cache')}localStorage.setItem(BACKUP_READY,'1');return true}catch(_){return false}}
   async function automaticCopy(){const root=await db('get');if(!root||!root.queryPermission)return false;try{if(await root.queryPermission({mode:'readwrite'})!=='granted')return false;return await writeCopy(root,[])}catch(_){return false}}
+  async function offerFolderUpdate(){
+    if(localStorage.getItem(BACKUP_REVISION)===LOCAL_COPY_REVISION||document.getElementById('schoolLocalCopyUpdate'))return;
+    const root=await db('get');
+    if(!root||!root.queryPermission)return;
+    try{if(await root.queryPermission({mode:'readwrite'})!=='granted')return}catch(_){return}
+    const modal=document.createElement('div');modal.id='schoolLocalCopyUpdate';modal.className='school-local-copy-offer';
+    modal.innerHTML='<section role="dialog" aria-modal="true" aria-label="Atualização da cópia local"><span>🔄</span><h2>Atualização disponível</h2><p>A Escola Professor Luiz recebeu novidades. Atualize a cópia da sua pasta para mantê-la pronta para estudo offline.</p><progress class="school-copy-progress" value="0" max="100" hidden></progress><p class="school-copy-status" aria-live="polite"></p><div><button class="school-copy-yes">Atualizar pasta agora</button><button class="school-copy-later">Agora não</button></div></section>';
+    document.body.appendChild(modal);
+    const status=modal.querySelector('.school-copy-status'),yes=modal.querySelector('.school-copy-yes'),progress=modal.querySelector('.school-copy-progress');
+    modal.querySelector('.school-copy-later').onclick=()=>modal.remove();
+    yes.onclick=async()=>{yes.disabled=true;progress.hidden=false;status.textContent='Atualizando a cópia local...';let groups=['essencial'];try{groups=JSON.parse(localStorage.getItem(BACKUP_GROUPS)||'["essencial"]')}catch(_){}const ok=await writeCopy(root,groups,data=>{const pct=data.total?Math.round(data.done/data.total*100):0;progress.value=pct;status.textContent='Atualizando: '+pct+'% ('+data.done+' de '+data.total+' arquivos)...'});if(ok){localStorage.setItem(BACKUP_REVISION,LOCAL_COPY_REVISION);modal.remove();alert('Cópia local atualizada com sucesso.')}else{yes.disabled=false;status.textContent='Não foi possível atualizar agora. Você poderá tentar novamente mais tarde.'}};
+  }
   /* Atualiza a cópia ao trocar de página e periodicamente enquanto a escola está aberta. */
   window.addEventListener('pagehide',()=>{automaticCopy()});
   setInterval(()=>{automaticCopy()},120000);
   function offerLocalCopy(){
-    if(localStorage.getItem(BACKUP_READY)||localStorage.getItem(BACKUP_DISMISSED)||document.getElementById('schoolLocalCopyOffer')){automaticCopy();return}
+    const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const canChooseFolder=!mobile&&typeof window.showDirectoryPicker==='function';
+    /* Android e iPhone/iPad guardam a parte offline no próprio navegador.
+       Não mostramos a escolha de pasta porque o sistema não permite que o site
+       crie e mantenha uma pasta externa de forma confiável. */
+    if(!canChooseFolder){
+      if(!localStorage.getItem(BACKUP_READY))setTimeout(()=>prepareOffline(['essencial'],()=>{}).then(ok=>{if(ok)localStorage.setItem(BACKUP_READY,'1')}),1200);
+      return;
+    }
+    if(localStorage.getItem(BACKUP_READY)||localStorage.getItem(BACKUP_DISMISSED)||document.getElementById('schoolLocalCopyOffer')){automaticCopy();offerFolderUpdate();return}
     const modal=document.createElement('div');modal.id='schoolLocalCopyOffer';modal.className='school-local-copy-offer';
     modal.innerHTML='<section role="dialog" aria-modal="true" aria-label="Pasta local e modo offline"><span>💾</span><h2>Ativar pasta pessoal e estudo offline?</h2><p>Com sua autorização, a escola prepara os itens escolhidos para abrir mais rápido e funcionar sem internet. No computador você também escolhe uma pasta pessoal.</p><div class="school-copy-choices"></div><p class="school-copy-space" aria-live="polite">Verificando espaço disponível…</p><progress class="school-copy-progress" value="0" max="100" hidden></progress><p class="school-copy-status" aria-live="polite"></p><button class="school-copy-terms" type="button">Ler detalhes importantes</button><p class="school-copy-details" hidden><b>No computador:</b> você escolhe uma pasta em Documentos, Arquivos ou cartão de memória e a escola grava a cópia nela. <b>No Android:</b> o navegador guarda o material no próprio aplicativo para uso offline; o Android não permite que um site crie ou descompacte automaticamente uma pasta externa. Baixe os pacotes ZIP abaixo, abra Arquivos ou Meus Arquivos, entre em Downloads, escolha Extrair e crie <b>Documentos/bkp_esc</b> ou use o cartão, se ele aparecer.</p><div class="school-copy-packages" hidden></div><div><button class="school-copy-yes">Preparar estudo offline</button><button class="school-copy-zip" type="button">Baixar pacotes ZIP</button><button class="school-copy-download" type="button">Baixar meu histórico</button><button class="school-copy-later">Agora não</button></div><label><input type="checkbox" class="school-copy-never"> Não perguntar novamente</label><small>Você poderá continuar usando a escola mesmo se não quiser preparar agora.</small></section>';
     document.body.appendChild(modal);
@@ -139,7 +164,7 @@
         const info=await storageInfo();if(info&&needed>mb(info.livre)){yes.disabled=false;yes.textContent='Ativar pasta e copiar itens marcados';status.textContent='Espaco insuficiente para os itens marcados. Escolha menos itens e tente de novo.';return}
         status.textContent='Aguarde: preparando a cópia no aparelho…';modal.querySelector('.school-copy-progress').hidden=false;
         if(!await writeCopy(root,groups,data=>{const percent=data.total?Math.round(data.done/data.total*100):0;modal.querySelector('.school-copy-progress').value=percent;status.textContent='Copiando: '+percent+'% ('+data.done+' de '+data.total+' arquivos)…'}))throw new Error('falhou');
-        await db('put',root);modal.remove();
+        await db('put',root);localStorage.setItem(BACKUP_GROUPS,JSON.stringify(groups));localStorage.setItem(BACKUP_REVISION,LOCAL_COPY_REVISION);modal.remove();
         alert('Pronto! Sua pasta pessoal e os itens selecionados foram preparados para estudo offline.');
       }catch(_){yes.disabled=false;yes.textContent='Tentar escolher uma pasta novamente';status.innerHTML='<b>A pasta não foi escolhida.</b> Nada foi copiado. Tente novamente ou use “Baixar meu histórico” para guardar apenas seu progresso.';}
     };
