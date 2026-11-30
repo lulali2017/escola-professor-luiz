@@ -22,8 +22,8 @@
  .school-guide-choice{position:fixed;right:10px;bottom:10px;z-index:2147483000;display:flex;align-items:center;gap:6px;padding:6px 8px;border:2px solid #efb632;border-radius:12px;background:#103c35f2;color:#fff!important;font:800 12px Arial;box-shadow:0 6px 18px #0005}
  .school-guide-choice select{min-width:122px;padding:5px;border-radius:8px;background:#fff7dc!important;color:#123d36!important;font-weight:800}`;
  function installGuideChoice(doc){
-  const top=[...doc.querySelectorAll('.guia.topo,.guia-flutuante.cima,.personagem')];
-  const bottom=[...doc.querySelectorAll('.guia.baixo,.guia-flutuante.baixo')];
+  const top=[...doc.querySelectorAll('#s28AssistenteTopoTodasAulas,.guia.topo,.guia-flutuante.cima,[data-guide-position="top"],.personagem.topo')];
+  const bottom=[...doc.querySelectorAll('#s28AssistenteTodasAulas,.guia.baixo,.guia-flutuante.baixo,[data-guide-position="bottom"],.personagem.baixo')];
   if(!top.length&&!bottom.length)return;
   let box=doc.getElementById('school-guide-choice');
   if(!box){
@@ -33,8 +33,10 @@
    box.querySelector('select').addEventListener('change',e=>{localStorage.setItem('schoolMovingGuides',e.target.value);installGuideChoice(doc)});
   }
   const mode=localStorage.getItem('schoolMovingGuides')||'both';box.querySelector('select').value=mode;
-  top.forEach(el=>el.hidden=!(mode==='both'||mode==='top'));
-  bottom.forEach(el=>el.hidden=!(mode==='both'||mode==='bottom'));
+  const show=(el,on)=>el.style.setProperty('display',on?'flex':'none','important');
+  top.forEach(el=>show(el,mode==='both'||mode==='top'));
+  bottom.forEach(el=>show(el,mode==='both'||mode==='bottom'));
+  if(doc===document&&typeof window.s28SetLessonGuides==='function')window.s28SetLessonGuides(mode==='none'?'off':mode);
  }
  function bridgeFrame(frame,z){
   try{
@@ -58,7 +60,7 @@
   document.documentElement.style.setProperty('--school-page-zoom',z.toFixed(2));
   document.body.classList.toggle('trainer-page-active',active()?.id==='school28-finger-trainer');
   const o=document.querySelector('.school-ui-tools output');if(o)o.value=Math.round(z*100)+'%';
-  bridgeAll(z);
+  installGuideChoice(document);bridgeAll(z);
  }
  function install(){
   if(document.querySelector('.school-ui-tools'))return;
