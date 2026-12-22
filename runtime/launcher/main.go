@@ -91,7 +91,7 @@ func main() {
  url:="http://127.0.0.1:8765/runtime/index.html"
  var cmd *exec.Cmd
  if engineErr==nil {cmd=exec.Command(engine,url)} else {switch runtime.GOOS {case "windows":cmd=exec.Command("rundll32","url.dll,FileProtocolHandler",url);case "darwin":cmd=exec.Command("open",url);default:cmd=exec.Command("xdg-open",url)}}
- if err:=cmd.Start();err!=nil{fmt.Println("Não foi possível abrir o visualizador. Abra manualmente:",url,err)}else{go func(){if e:=cmd.Wait();e!=nil{fmt.Println("Visualizador encerrado com erro:",e,"Abra manualmente:",url)}}()}
+ if err:=cmd.Start();err!=nil && engineErr==nil {fmt.Println("Motor próprio indisponível; tentando navegador do sistema:",err);switch runtime.GOOS {case "windows":cmd=exec.Command("rundll32","url.dll,FileProtocolHandler",url);case "darwin":cmd=exec.Command("open",url);default:cmd=exec.Command("xdg-open",url)};if e:=cmd.Start();e!=nil{fmt.Println("Abra manualmente:",url,e)}else{go func(){if e:=cmd.Wait();e!=nil{fmt.Println("Visualizador encerrado com erro:",e)}}()}}else if err!=nil{fmt.Println("Não foi possível abrir o visualizador. Abra manualmente:",url,err)}else{go func(){if e:=cmd.Wait();e!=nil{fmt.Println("Visualizador encerrado com erro:",e,"Abra manualmente:",url)}}()}
  fmt.Println("RENASCE:",url,"|",runtime.GOOS,runtime.GOARCH)
  fmt.Println("Pressione Enter ou Ctrl+C para encerrar.")
  stop:=make(chan os.Signal,1);signal.Notify(stop,os.Interrupt)
