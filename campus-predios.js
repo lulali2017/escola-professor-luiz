@@ -32,7 +32,7 @@
     const modal = getModal();
     modal.dataset.building = key;
     modal.innerHTML = `<section class="s51-guide-card"><header class="s51-guide-head"><img src="${building.image}" alt="Guia do prédio"><div><h2>${building.title}</h2><p>Consulte o mapa e escolha o andar desejado.</p></div><button type="button" class="s51-guide-close" aria-label="Fechar mapa">×</button></header><div class="s51-diagram">${building.floors.map(floor => `<div class="s51-floor"><b>${floor[0]}</b><span><strong>${floor[1]}</strong><small>${floor[2]}</small></span><button type="button" data-destination="${floor[3]}">Visitar</button></div>`).join('')}</div></section>`;
-    modal.classList.add('open');
+    const link=document.createElement('a');link.href='renasce/index.html?sala='+({partitura:'partitura',popular:'cifras',tablatura:'tablatura',outros:'partitura'}[key]);link.textContent='Abrir laboratório RENASCE — biblioteca compartilhada';link.style.cssText='display:block;margin:16px;padding:12px;border:1px solid currentColor;border-radius:10px;text-align:center';modal.querySelector('.s51-guide-card').append(link);modal.classList.add('open');
     document.body.classList.add('s51-map-open');
     modal.querySelector('.s51-guide-close').onclick = closeModal;
     modal.querySelectorAll('[data-destination]').forEach(button => button.onclick = () => {
