@@ -1,4 +1,4 @@
-name: RENASCE Portable Multiplatform Alpha 05
+name: RENASCE Portable Multiplatform Alpha 05 Revision 1
 on:
   push:
     branches: [integracao-renasce]
@@ -13,11 +13,11 @@ jobs:
         include:
           - {os: windows, arch: amd64, exe: renasce.exe}
           - {os: windows, arch: '386', exe: renasce.exe}
-          - {os: linux, arch: amd64, exe: renasce}
-          - {os: linux, arch: '386', exe: renasce}
-          - {os: linux, arch: arm64, exe: renasce}
-          - {os: darwin, arch: amd64, exe: renasce}
-          - {os: darwin, arch: arm64, exe: renasce}
+          - {os: linux, arch: amd64, exe: renasce-launcher}
+          - {os: linux, arch: '386', exe: renasce-launcher}
+          - {os: linux, arch: arm64, exe: renasce-launcher}
+          - {os: darwin, arch: amd64, exe: renasce-launcher}
+          - {os: darwin, arch: arm64, exe: renasce-launcher}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -51,7 +51,7 @@ jobs:
           find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RENASCE-Portable-Alpha05-${{ matrix.os }}-${{ matrix.arch }}
+          name: RENASCE-Portable-Alpha05-r1-${{ matrix.os }}-${{ matrix.arch }}
           path: portable/
           retention-days: 7
           if-no-files-found: error
