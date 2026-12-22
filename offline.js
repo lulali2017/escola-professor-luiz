@@ -1,7 +1,41 @@
 /* Cópia offline da Escola Professor Luiz.
    Só baixa conteúdos escolhidos pelo aluno na janela de autorização. */
-const CACHE='escola-professor-luiz-offline-v12';
+const CACHE='escola-professor-luiz-offline-v13';
 const CORE=[
+  "./renasce/index.html",
+  "./renasce/reception.html",
+  "./renasce/learning-worker.js",
+  "./renasce/music-core.js",
+  "./renasce/musicxml.js",
+  "./renasce/player.js",
+  "./renasce/practice.js",
+  "./renasce/microphone.js",
+  "./renasce/score.js",
+  "./renasce/export.js",
+  "./renasce/transcribe.js",
+  "./renasce/analysis.js",
+  "./renasce/polyphonic.js",
+  "./renasce/voices.js",
+  "./renasce/fingering.js",
+  "./renasce/chord-positions.js",
+  "./renasce/arranger.js",
+  "./renasce/techniques.js",
+  "./renasce/output.js",
+  "./renasce/songbook.js",
+  "./renasce/study.js",
+  "./renasce/harmony.js",
+  "./renasce/bass.js",
+  "./renasce/improv.js",
+  "./renasce/composer.js",
+  "./renasce/editor.js",
+  "./renasce/piano-roll.js",
+  "./renasce/keys.js",
+  "./renasce/audio-library.js",
+  "./renasce/multitrack.js",
+  "./renasce/teacher.js",
+  "./renasce/demo-teacher.js",
+  "./renasce/percussion.js",
+  "./renasce/artistic.js",
   './','./index.html','./ui-preferences.js','./laranjinha.js','./laranjinha.css',
   './campus-predios.js','./campus-predios.css','./partitura-predio.js','./partitura-predio.css',
   './partitura-andares.js','./partitura-andares.css','./progresso-predios.js','./progresso-predios.css',
@@ -76,7 +110,7 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET'||new URL(request.url).origin!==location.origin)return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
-    try{const response=await fetch(request);if(response?.ok)cache.put(request,response.clone());return response}
-    catch(_){const saved=await cache.match(request,{ignoreSearch:true});if(saved)return saved;if(request.mode==='navigate')return (await cache.match('./index.html'))||Response.error();return Response.error()}
+    try{const response=await fetch(request);if(response?.ok&&await cache.match(request,{ignoreSearch:true}))await cache.put(request,response.clone());return response}
+    catch(_){const saved=await cache.match(request,{ignoreSearch:true});if(saved)return saved;if(request.mode==='navigate')return new Response('Conteúdo não armazenado. Conecte-se e prepare a cópia offline.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});return Response.error()}
   })());
 });
