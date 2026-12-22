@@ -1,0 +1,35 @@
+{
+  "format": "renasce-runtime",
+  "version": "0.1.0",
+  "status": "prototype",
+  "apps": [
+    {
+      "id": "escola-musica",
+      "name": "Escola Professor Luiz",
+      "entry": "../renasce/reception.html",
+      "kind": "web",
+      "capabilities": [
+        "audio",
+        "microphone",
+        "local-storage",
+        "indexeddb"
+      ],
+      "offline": true
+    }
+  ],
+  "profiles": [
+    "lite",
+    "full",
+    "plus"
+  ],
+  "hosts": [
+    "windows",
+    "linux",
+    "macos",
+    "renasce"
+  ],
+  "distribution": {
+    "installationRequired": false,
+    "bundledNativeRuntime": false
+  }
+}
