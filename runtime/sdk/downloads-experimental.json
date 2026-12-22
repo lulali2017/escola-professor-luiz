@@ -1,0 +1,57 @@
+{
+  "format": "renasce-experimental-downloads-v1",
+  "version": "0.5.1",
+  "channel": "experimental",
+  "automaticInstall": false,
+  "packages": [
+    {
+      "target": "windows-amd64",
+      "url": "https://github.com/lulali2017/escola-professor-luiz/actions/runs/51172668825/artifacts/17595678145",
+      "size": 2840195,
+      "expires": "2026-12-29T21:20:19Z",
+      "digest": "sha256:4bc812801e8f7d32b0e949b6578df4a7bf0811e101cef6d362acb5174c0a2c29"
+    },
+    {
+      "target": "linux-arm64",
+      "url": "https://github.com/lulali2017/escola-professor-luiz/actions/runs/51172668825/artifacts/17595241768",
+      "size": 2586170,
+      "expires": "2026-12-29T21:20:17Z",
+      "digest": "sha256:b88553f86864822507e8dd808841e5905de538d22d68c9fb002a4a7432e85aee"
+    },
+    {
+      "target": "darwin-arm64",
+      "url": "https://github.com/lulali2017/escola-professor-luiz/actions/runs/51172668825/artifacts/17594738185",
+      "size": 2682575,
+      "expires": "2026-12-29T21:20:32Z",
+      "digest": "sha256:8698ff3d4be734db67c811226d4f6bfbd787a87a41cdde2f68f0ebe936664c9f"
+    },
+    {
+      "target": "darwin-amd64",
+      "url": "https://github.com/lulali2017/escola-professor-luiz/actions/runs/51172668825/artifacts/17594219054",
+      "size": 2834185,
+      "expires": "2026-12-29T21:20:34Z",
+      "digest": "sha256:f22038fa3743a9447f1bcec52ceefe6821f5aeee29f58535168fed176a2c09c4"
+    },
+    {
+      "target": "linux-386",
+      "url": "https://github.com/lulali2017/escola-professor-luiz/actions/runs/51172668825/artifacts/17594168367",
+      "size": 2629913,
+      "expires": "2026-12-29T21:20:34Z",
+      "digest": "sha256:1660f5475aaa88e694bc799dcffdf050fc0bd8a09de3ebf99db7a5fc4cd32f4e"
+    },
+    {
+      "target": "windows-386",
+      "url": "https://github.com/lulali2017/escola-professor-luiz/actions/runs/51172668825/artifacts/17593863875",
+      "size": 2715206,
+      "expires": "2026-12-29T21:20:23Z",
+      "digest": "sha256:11f732a6951ccf1961d85ce3d681972251a32f600c1b15f284515b6e34e1a22c"
+    },
+    {
+      "target": "linux-amd64",
+      "url": "https://github.com/lulali2017/escola-professor-luiz/actions/runs/51172668825/artifacts/17593489543",
+      "size": 2777198,
+      "expires": "2026-12-29T21:20:26Z",
+      "digest": "sha256:cc89d7216faf82d4c0832b243ce259484e3b23f60e991bc9ce8993674c918c52"
+    }
+  ]
+}
