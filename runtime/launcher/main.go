@@ -59,7 +59,16 @@ func main() {
  if r.URL.Path=="/runtime/host.json" {w.Header().Set("Content-Type","application/json");w.Header().Set("Cache-Control","no-store");json.NewEncoder(w).Encode(map[string]interface{}{"os":runtime.GOOS,"arch":runtime.GOARCH,"cores":runtime.NumCPU(),"embeddedEngineAvailable":engineErr==nil});return}
  if !strings.HasPrefix(r.URL.Path,"/runtime/")&&!strings.HasPrefix(r.URL.Path,"/renasce/")&&strings.Count(r.URL.Path,"/")>1 {http.NotFound(w,r);return}
  if !allowed[strings.ToLower(filepath.Ext(r.URL.Path))] {http.NotFound(w,r);return}
- if strings.HasPrefix(r.URL.Path,"/runtime/launcher/") {http.NotFound(w,r);return}
+ if strings.HasPrefix(r.URL.Path,"/runtime/") && r.URL.Path!="/runtime/index.html" && r.URL.Path!="/runtime/manifest.json" && r.URL.Path!="/runtime/projects.json" && !strings.HasPrefix(r.URL.Path,"/runtime/sdk/") {http.NotFound(w,r);return}
+ // Refuse symlinks and non-regular static files, including intermediate paths.
+ current:=root
+ parts:=strings.Split(strings.TrimPrefix(r.URL.Path,"/"),"/")
+ for i,part:=range parts{
+  if part==""||strings.ContainsAny(part,"\\\\:"){http.NotFound(w,r);return}
+  current=filepath.Join(current,part)
+  st,e:=os.Lstat(current)
+  if e!=nil||st.Mode()&os.ModeSymlink!=0||(i<len(parts)-1&&!st.IsDir())||(i==len(parts)-1&&!st.Mode().IsRegular()){http.NotFound(w,r);return}
+ }
  w.Header().Set("X-Content-Type-Options","nosniff")
  fs.ServeHTTP(w,r)
  })}
