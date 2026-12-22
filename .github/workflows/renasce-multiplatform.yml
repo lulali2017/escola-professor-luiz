@@ -1,4 +1,4 @@
-name: RENASCE Portable Multiplatform Alpha 05 Revision 1
+name: RENASCE Portable Multiplatform Beta 01 Experimental
 on:
   push:
     branches: [integracao-renasce]
@@ -47,11 +47,12 @@ jobs:
           cp runtime/launcher/TESTE-PORTATIL.md portable/LEIA-ME.md
           cp runtime/launcher/NATIVE-INSTALL.md portable/
           if find portable -type l | grep -q .; then exit 1; fi
+          printf '%s\n' 'Windows: execute renasce.exe.' 'Linux/macOS: chmod +x renasce-launcher; ./renasce-launcher' 'Experimental: usa navegador hospedeiro; não é um SO inicializável.' > INICIO.txt
           cd portable
           find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RENASCE-Portable-Alpha05-r1-${{ matrix.os }}-${{ matrix.arch }}
+          name: RENASCE-Portable-Beta01-${{ matrix.os }}-${{ matrix.arch }}
           path: portable/
           retention-days: 7
           if-no-files-found: error
