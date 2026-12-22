@@ -35,10 +35,17 @@ func main() {
  engineInfo,engineErr:=os.Lstat(engine)
  if engineErr==nil && !engineInfo.Mode().IsRegular(){engineErr=fmt.Errorf("motor inválido")}
  if engineErr==nil && runtime.GOOS!="windows" && engineInfo.Mode().Perm()&0111==0 {engineErr=fmt.Errorf("motor sem permissão de execução")}
- srv:=&http.Server{ReadHeaderTimeout:5*time.Second,Handler:http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+ srv:=&http.Server{ReadHeaderTimeout:5*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:32<<10,Handler:http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
  if r.Host!="127.0.0.1:8765" {http.Error(w,"Host inválido",403);return}
  if r.Method!="GET"&&r.Method!="HEAD" {http.Error(w,"Método inválido",405);return}
  for _,p:=range strings.Split(r.URL.Path,"/"){if strings.HasPrefix(p,".") {http.NotFound(w,r);return}}
+ if r.URL.Path=="/runtime/resources.json" {
+  w.Header().Set("Content-Type","application/json")
+  w.Header().Set("Cache-Control","no-store")
+  report,e:=ReadResourceReport(root)
+  if e!=nil {w.WriteHeader(503);json.NewEncoder(w).Encode(map[string]string{"error":"Medição indisponível"});return}
+  json.NewEncoder(w).Encode(report);return
+ }
  if r.URL.Path=="/runtime/setup-plan.json" {
   w.Header().Set("Content-Type","application/json")
   w.Header().Set("Cache-Control","no-store")
