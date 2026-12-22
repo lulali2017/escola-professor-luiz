@@ -1,0 +1,64 @@
+{
+  "format": "renasce-project-catalog",
+  "version": 1,
+  "projects": [
+    {
+      "id": "escola-musica",
+      "name": "Escola Professor Luiz",
+      "category": "educacao",
+      "source": "renasce/reception.html",
+      "status": "source-present",
+      "optional": true,
+      "independentDistribution": true
+    },
+    {
+      "id": "renasce-browser",
+      "name": "RENASCE Browser",
+      "category": "internet",
+      "status": "source-required"
+    },
+    {
+      "id": "renasce-studio",
+      "name": "RENASCE Studio",
+      "category": "desenvolvimento",
+      "status": "source-required"
+    },
+    {
+      "id": "renasce-3d",
+      "name": "RENASCE Studio 3D",
+      "category": "criacao",
+      "status": "source-required"
+    },
+    {
+      "id": "renasce-pc",
+      "name": "RENASCE PC",
+      "category": "sistema",
+      "source": "runtime/launcher",
+      "status": "partial-source"
+    },
+    {
+      "id": "games",
+      "name": "Central de jogos",
+      "category": "jogos",
+      "status": "source-required"
+    },
+    {
+      "id": "accessories",
+      "name": "Central de acessórios",
+      "category": "utilitarios",
+      "status": "source-required"
+    },
+    {
+      "id": "renasce-os",
+      "name": "RENASCE OS",
+      "category": "sistema",
+      "status": "image-required"
+    }
+  ],
+  "policy": {
+    "autoLaunch": false,
+    "autoInstall": false,
+    "preserveOriginals": true,
+    "userDataOutsidePackages": true
+  }
+}
