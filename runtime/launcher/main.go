@@ -71,7 +71,7 @@ func main() {
   return
  }
  if r.URL.Path=="/runtime/host.json" {w.Header().Set("Content-Type","application/json");w.Header().Set("Cache-Control","no-store");json.NewEncoder(w).Encode(map[string]interface{}{"os":runtime.GOOS,"arch":runtime.GOARCH,"cores":runtime.NumCPU(),"embeddedEngineAvailable":engineErr==nil});return}
- if !strings.HasPrefix(r.URL.Path,"/runtime/")&&!strings.HasPrefix(r.URL.Path,"/renasce/")&&strings.Count(r.URL.Path,"/")>1 {http.NotFound(w,r);return}
+ if !strings.HasPrefix(r.URL.Path,"/runtime/")&&!strings.HasPrefix(r.URL.Path,"/renasce/")&&r.URL.Path!="/jogo-notas/index.html"&&r.URL.Path!="/assets/predio/parede-violoes.png"&&strings.Count(r.URL.Path,"/")>1 {http.NotFound(w,r);return}
  if strings.HasSuffix(strings.ToLower(r.URL.Path),".md") && r.URL.Path!="/LEIA-ME.md" && r.URL.Path!="/NATIVE-INSTALL.md" && r.URL.Path!="/runtime/sdk/MANUAL-CODIGO.md" && r.URL.Path!="/runtime/sdk/MANUAL-VISUAL.md" {http.NotFound(w,r);return}
  if !allowed[strings.ToLower(filepath.Ext(r.URL.Path))] {http.NotFound(w,r);return}
  if strings.HasPrefix(r.URL.Path,"/runtime/") && r.URL.Path!="/runtime/index.html" && r.URL.Path!="/runtime/manifest.json" && r.URL.Path!="/runtime/projects.json" && !strings.HasPrefix(r.URL.Path,"/runtime/sdk/") {http.NotFound(w,r);return}
