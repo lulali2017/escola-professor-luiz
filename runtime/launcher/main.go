@@ -12,6 +12,7 @@ import (
  "strings"
  "time"
  "context"
+ "encoding/json"
 )
 
 func main() {
@@ -28,10 +29,15 @@ func main() {
  if err!=nil {fmt.Println("Porta 8765 ocupada. Encerre a outra sessão RENASCE.",err);return}
  allowed:=map[string]bool{".html":true,".js":true,".css":true,".json":true,".png":true,".jpg":true,".jpeg":true,".webp":true,".svg":true,".ico":true,".woff":true,".woff2":true,".mp3":true,".wav":true,".ogg":true,".pdf":true,".xml":true,".musicxml":true,".mid":true,".txt":true,".webmanifest":true,".gif":true,".m4a":true}
  fs:=http.FileServer(http.Dir(root))
+ engine:=filepath.Join(root,"runtime","engine",runtime.GOOS+"-"+runtime.GOARCH,"renasce-engine")
+ if runtime.GOOS=="windows" {engine+=".exe"}
+ _,engineErr:=os.Stat(engine)
  srv:=&http.Server{ReadHeaderTimeout:5*time.Second,Handler:http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
  if r.Host!="127.0.0.1:8765" {http.Error(w,"Host inválido",403);return}
  if r.Method!="GET"&&r.Method!="HEAD" {http.Error(w,"Método inválido",405);return}
  for _,p:=range strings.Split(r.URL.Path,"/"){if strings.HasPrefix(p,".") {http.NotFound(w,r);return}}
+ if r.URL.Path=="/runtime/host.json" {w.Header().Set("Content-Type","application/json");w.Header().Set("Cache-Control","no-store");json.NewEncoder(w).Encode(map[string]interface{}{"os":runtime.GOOS,"arch":runtime.GOARCH,"cores":runtime.NumCPU(),"embeddedEngineAvailable":engineErr==nil});return}
+ if !strings.HasPrefix(r.URL.Path,"/runtime/")&&!strings.HasPrefix(r.URL.Path,"/renasce/")&&strings.Count(r.URL.Path,"/")>1 {http.NotFound(w,r);return}
  if !allowed[strings.ToLower(filepath.Ext(r.URL.Path))] {http.NotFound(w,r);return}
  if strings.HasPrefix(r.URL.Path,"/runtime/launcher/") {http.NotFound(w,r);return}
  w.Header().Set("X-Content-Type-Options","nosniff")
@@ -40,7 +46,7 @@ func main() {
  go func(){if e:=srv.Serve(listener);e!=nil&&e!=http.ErrServerClosed{fmt.Println(e)}}()
  url:="http://127.0.0.1:8765/runtime/index.html"
  var cmd *exec.Cmd
- switch runtime.GOOS {case "windows":cmd=exec.Command("rundll32","url.dll,FileProtocolHandler",url);case "darwin":cmd=exec.Command("open",url);default:cmd=exec.Command("xdg-open",url)}
+ if engineErr==nil {cmd=exec.Command(engine,url)} else {switch runtime.GOOS {case "windows":cmd=exec.Command("rundll32","url.dll,FileProtocolHandler",url);case "darwin":cmd=exec.Command("open",url);default:cmd=exec.Command("xdg-open",url)}}
  if err:=cmd.Start();err!=nil{fmt.Println("Abra manualmente:",url)}else{go cmd.Wait()}
  fmt.Println("RENASCE:",url,"|",runtime.GOOS,runtime.GOARCH)
  fmt.Println("Pressione Enter ou Ctrl+C para encerrar.")
