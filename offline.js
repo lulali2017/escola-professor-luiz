@@ -2,6 +2,7 @@
    Só baixa conteúdos escolhidos pelo aluno na janela de autorização. */
 const CACHE='escola-professor-luiz-offline-v13';
 const CORE=[
+ './renasce/diagnostics.js',
   "./renasce/index.html",
   "./renasce/reception.html",
   "./renasce/learning-worker.js",
