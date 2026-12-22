@@ -36,6 +36,14 @@ func main() {
  if r.Host!="127.0.0.1:8765" {http.Error(w,"Host inválido",403);return}
  if r.Method!="GET"&&r.Method!="HEAD" {http.Error(w,"Método inválido",405);return}
  for _,p:=range strings.Split(r.URL.Path,"/"){if strings.HasPrefix(p,".") {http.NotFound(w,r);return}}
+ if r.URL.Path=="/runtime/diagnostic.json" {
+  w.Header().Set("Content-Type","application/json")
+  w.Header().Set("Cache-Control","no-store")
+  host,err:=DetectSetupHost(root)
+  if err!=nil {w.WriteHeader(503);json.NewEncoder(w).Encode(map[string]string{"error":"Diagnóstico indisponível"});return}
+  json.NewEncoder(w).Encode(map[string]interface{}{"os":host.OS,"arch":host.Arch,"ramMiB":host.RAMMiB,"availableMiB":host.AvailableMiB,"cores":host.Cores,"freeDiskMiB":host.FreeDiskMiB})
+  return
+ }
  if r.URL.Path=="/runtime/host.json" {w.Header().Set("Content-Type","application/json");w.Header().Set("Cache-Control","no-store");json.NewEncoder(w).Encode(map[string]interface{}{"os":runtime.GOOS,"arch":runtime.GOARCH,"cores":runtime.NumCPU(),"embeddedEngineAvailable":engineErr==nil});return}
  if !strings.HasPrefix(r.URL.Path,"/runtime/")&&!strings.HasPrefix(r.URL.Path,"/renasce/")&&strings.Count(r.URL.Path,"/")>1 {http.NotFound(w,r);return}
  if !allowed[strings.ToLower(filepath.Ext(r.URL.Path))] {http.NotFound(w,r);return}
