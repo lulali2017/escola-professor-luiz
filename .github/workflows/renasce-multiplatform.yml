@@ -1,0 +1,57 @@
+name: RENASCE Portable Multiplatform Alpha 05
+on:
+  push:
+    branches: [integracao-renasce]
+    paths: ['.github/workflows/renasce-multiplatform.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows, arch: amd64, exe: renasce.exe}
+          - {os: windows, arch: '386', exe: renasce.exe}
+          - {os: linux, arch: amd64, exe: renasce}
+          - {os: linux, arch: '386', exe: renasce}
+          - {os: linux, arch: arm64, exe: renasce}
+          - {os: darwin, arch: amd64, exe: renasce}
+          - {os: darwin, arch: arm64, exe: renasce}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Test and compile
+        working-directory: runtime/launcher
+        run: |
+          go test ./...
+          go vet ./...
+          mkdir -p ../../portable
+          CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -trimpath -ldflags="-s -w" -o ../../portable/${{ matrix.exe }} .
+      - name: Assemble isolated experimental package
+        run: |
+          set -eu
+          mkdir -p portable/runtime/sdk
+          cp runtime/index.html runtime/manifest.json portable/runtime/
+          cp runtime/sdk/*.js runtime/sdk/*.json runtime/sdk/*.md portable/runtime/sdk/
+          cp runtime/projects.json portable/runtime/
+          cp -r renasce jogo-notas portable/
+          cp laranjinha.css laranjinha.js portable/
+          mkdir -p portable/assets/predio
+          cp assets/predio/parede-violoes.png portable/assets/predio/
+          cp runtime/launcher/TESTE-PORTATIL.md portable/LEIA-ME.md
+          cp runtime/launcher/NATIVE-INSTALL.md portable/
+          if find portable -type l | grep -q .; then exit 1; fi
+          cd portable
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RENASCE-Portable-Alpha05-${{ matrix.os }}-${{ matrix.arch }}
+          path: portable/
+          retention-days: 7
+          if-no-files-found: error
