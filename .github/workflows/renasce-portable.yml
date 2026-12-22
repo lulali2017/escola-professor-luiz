@@ -1,4 +1,4 @@
-name: RENASCE Portable Alpha 03
+name: RENASCE Portable Alpha 04
 on:
   push:
     branches: [integracao-renasce]
@@ -29,7 +29,10 @@ jobs:
           cp runtime/index.html runtime/manifest.json portable/runtime/
           cp runtime/sdk/*.js runtime/sdk/*.json runtime/sdk/*.md portable/runtime/sdk/
           cp runtime/projects.json portable/runtime/
-          cp -r renasce portable/
+          cp -r renasce jogo-notas portable/
+          cp laranjinha.css laranjinha.js portable/
+          mkdir -p portable/assets/predio
+          cp assets/predio/parede-violoes.png portable/assets/predio/
           cp runtime/launcher/TESTE-PORTATIL.md portable/LEIA-ME.md
           cp runtime/launcher/NATIVE-INSTALL.md portable/
           if find portable -type l | grep -q .; then exit 1; fi
@@ -37,7 +40,7 @@ jobs:
           find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RENASCE-Portable-Alpha03-Windows-x64
+          name: RENASCE-Portable-Alpha04-Windows-x64
           path: portable/
           retention-days: 7
           if-no-files-found: error
