@@ -53,6 +53,19 @@
       "name": "RENASCE OS",
       "category": "sistema",
       "status": "image-required"
+    },
+    {
+      "id": "desafio-notas",
+      "name": "Desafio das Notas",
+      "category": "jogos",
+      "source": "jogo-notas/index.html",
+      "status": "source-present",
+      "optional": true,
+      "dependencies": [
+        "laranjinha.css",
+        "laranjinha.js",
+        "assets/predio/parede-violoes.png"
+      ]
     }
   ],
   "policy": {
