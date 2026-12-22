@@ -28,7 +28,7 @@ func main() {
  if _,e:=os.Stat(filepath.Join(root,"runtime","index.html"));e!=nil {fmt.Println("Pasta RENASCE não encontrada.");return}
  listener,err:=net.Listen("tcp","127.0.0.1:8765")
  if err!=nil {fmt.Println("Porta 8765 ocupada. Encerre a outra sessão RENASCE.",err);return}
- allowed:=map[string]bool{".html":true,".js":true,".css":true,".json":true,".png":true,".jpg":true,".jpeg":true,".webp":true,".svg":true,".ico":true,".woff":true,".woff2":true,".mp3":true,".wav":true,".ogg":true,".pdf":true,".xml":true,".musicxml":true,".mid":true,".txt":true,".webmanifest":true,".gif":true,".m4a":true}
+ allowed:=map[string]bool{".md":true,".html":true,".js":true,".css":true,".json":true,".png":true,".jpg":true,".jpeg":true,".webp":true,".svg":true,".ico":true,".woff":true,".woff2":true,".mp3":true,".wav":true,".ogg":true,".pdf":true,".xml":true,".musicxml":true,".mid":true,".txt":true,".webmanifest":true,".gif":true,".m4a":true}
  fs:=http.FileServer(http.Dir(root))
  engine:=filepath.Join(root,"runtime","engine",runtime.GOOS+"-"+runtime.GOARCH,"renasce-engine")
  if runtime.GOOS=="windows" {engine+=".exe"}
@@ -72,6 +72,7 @@ func main() {
  }
  if r.URL.Path=="/runtime/host.json" {w.Header().Set("Content-Type","application/json");w.Header().Set("Cache-Control","no-store");json.NewEncoder(w).Encode(map[string]interface{}{"os":runtime.GOOS,"arch":runtime.GOARCH,"cores":runtime.NumCPU(),"embeddedEngineAvailable":engineErr==nil});return}
  if !strings.HasPrefix(r.URL.Path,"/runtime/")&&!strings.HasPrefix(r.URL.Path,"/renasce/")&&strings.Count(r.URL.Path,"/")>1 {http.NotFound(w,r);return}
+ if strings.HasSuffix(strings.ToLower(r.URL.Path),".md") && r.URL.Path!="/LEIA-ME.md" && r.URL.Path!="/NATIVE-INSTALL.md" && r.URL.Path!="/runtime/sdk/MANUAL-CODIGO.md" && r.URL.Path!="/runtime/sdk/MANUAL-VISUAL.md" {http.NotFound(w,r);return}
  if !allowed[strings.ToLower(filepath.Ext(r.URL.Path))] {http.NotFound(w,r);return}
  if strings.HasPrefix(r.URL.Path,"/runtime/") && r.URL.Path!="/runtime/index.html" && r.URL.Path!="/runtime/manifest.json" && r.URL.Path!="/runtime/projects.json" && !strings.HasPrefix(r.URL.Path,"/runtime/sdk/") {http.NotFound(w,r);return}
  // Refuse symlinks and non-regular static files, including intermediate paths.
