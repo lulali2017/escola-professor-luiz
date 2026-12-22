@@ -6,8 +6,8 @@ Protótipo experimental do inicializador, não um sistema operacional completo.
 - Use o computador pessoal, uma pasta nova e sem dados importantes.
 - Obtenha os executáveis somente da execução oficial do GitHub Actions.
 - Confira SHA256SUMS.txt; no Windows use Get-FileHash no PowerShell.
-- Extraia a branch integracao-renasce em uma pasta separada.
-- Copie o executável correspondente à arquitetura para a pasta runtime/launcher dessa cópia.
+- Para o pacote RENASCE-Portable-Alpha01-Windows-x64, extraia todo o ZIP em uma pasta nova e execute renasce.exe na raiz, mantendo runtime e renasce ao lado.
+- Se baixou somente os executáveis avulsos, extraia também a branch integracao-renasce em uma pasta separada e copie o executável correspondente para runtime/launcher dessa cópia.
 - Não execute como administrador. Não desative antivírus nem contorne bloqueios.
 
 ## Testes
