@@ -13,6 +13,7 @@ import (
  "time"
  "context"
  "encoding/json"
+ "strconv"
 )
 
 func main() {
@@ -43,7 +44,13 @@ func main() {
   w.Header().Set("Cache-Control","no-store")
   host,err:=DetectSetupHost(root)
   if err!=nil {w.WriteHeader(503);json.NewEncoder(w).Encode(map[string]string{"error":"Diagnóstico indisponível"});return}
-  plan,err:=PlanSetup(host,r.URL.Query().Get("profile"))
+  q:=r.URL.Query()
+  plan,err:=PlanSetup(host,q.Get("profile"))
+  if err==nil&&(q.Has("ramMiB")||q.Has("cpus")){
+   ram,e1:=strconv.Atoi(q.Get("ramMiB"))
+   cpus,e2:=strconv.Atoi(q.Get("cpus"))
+   if e1!=nil||e2!=nil{err=fmt.Errorf("Informe RAM e CPU inteiras")}else{plan,err=CustomizeSetup(host,q.Get("profile"),ram,cpus)}
+  }
   if err!=nil {w.WriteHeader(422);json.NewEncoder(w).Encode(map[string]string{"error":err.Error()});return}
   json.NewEncoder(w).Encode(plan)
   return
