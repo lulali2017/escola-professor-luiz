@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "status": "experimental",
+  "blocks": [
+    {
+      "id": "system.info",
+      "label": "Informações do equipamento",
+      "method": "RENASCE.system.info",
+      "inputs": [],
+      "async": true
+    },
+    {
+      "id": "storage.read",
+      "label": "Ler dados",
+      "method": "RENASCE.storage.read",
+      "inputs": [
+        {
+          "name": "key",
+          "type": "string"
+        }
+      ],
+      "async": true
+    },
+    {
+      "id": "storage.write",
+      "label": "Salvar dados",
+      "method": "RENASCE.storage.write",
+      "inputs": [
+        {
+          "name": "key",
+          "type": "string"
+        },
+        {
+          "name": "data",
+          "type": "json"
+        }
+      ],
+      "async": true
+    }
+  ],
+  "note": "Catálogo declarativo; editor visual e ponte ativa ainda pendentes."
+}
