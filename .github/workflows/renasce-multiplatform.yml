@@ -1,4 +1,4 @@
-name: RENASCE Portable Multiplatform Beta 01 Revision 1
+name: RENASCE Portable Multiplatform Beta 02 Desktop
 on:
   push:
     branches: [integracao-renasce]
@@ -33,6 +33,33 @@ jobs:
           go vet ./...
           mkdir -p ../../portable
           CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -trimpath -ldflags="-s -w" -o ../../portable/${{ matrix.exe }} .
+      - name: Check desktop JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          import subprocess, tempfile, pathlib
+          class Scripts(HTMLParser):
+              active = False
+              parts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script' and 'src' not in dict(attrs):
+                      self.active = True
+                      self.parts.append('')
+              def handle_data(self, data):
+                  if self.active:
+                      self.parts[-1] += data
+              def handle_endtag(self, tag):
+                  if tag == 'script':
+                      self.active = False
+          p = Scripts()
+          p.feed(pathlib.Path('runtime/index.html').read_text(encoding='utf-8'))
+          with tempfile.TemporaryDirectory() as d:
+              for i, script in enumerate(p.parts):
+                  f = pathlib.Path(d) / (str(i)+'.js')
+                  f.write_text(script, encoding='utf-8')
+                  subprocess.run(['node','--check',str(f)],check=True)
+          print('Checked',len(p.parts),'inline scripts')
+          PY
       - name: Assemble isolated experimental package
         run: |
           set -eu
@@ -47,12 +74,12 @@ jobs:
           cp runtime/launcher/TESTE-PORTATIL.md portable/LEIA-ME.md
           cp runtime/launcher/NATIVE-INSTALL.md portable/
           if find portable -type l | grep -q .; then exit 1; fi
-          printf '%s\n' 'Windows: execute renasce.exe.' 'Linux/macOS: chmod +x renasce-launcher; ./renasce-launcher' 'Experimental: usa navegador hospedeiro; não é um SO inicializável.' > INICIO.txt
+          printf '%s\n' 'Windows: execute renasce.exe.' 'Linux/macOS: chmod +x renasce-launcher; ./renasce-launcher' 'Experimental: usa navegador hospedeiro; não é um SO inicializável.' > portable/INICIO.txt
           cd portable
           find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RENASCE-Portable-Beta01-r1-${{ matrix.os }}-${{ matrix.arch }}
+          name: RENASCE-Portable-Beta02-Desktop-${{ matrix.os }}-${{ matrix.arch }}
           path: portable/
           retention-days: 7
           if-no-files-found: error
