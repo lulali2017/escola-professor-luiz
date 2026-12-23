@@ -46,6 +46,15 @@ func main() {
   if e!=nil {w.WriteHeader(503);json.NewEncoder(w).Encode(map[string]string{"error":"Medição indisponível"});return}
   json.NewEncoder(w).Encode(report);return
  }
+ if r.URL.Path=="/runtime/guest-inventory.json" {
+  w.Header().Set("Content-Type","application/json")
+  w.Header().Set("Cache-Control","no-store")
+  base:=r.URL.Query().Get("base")
+  if base!="debian"&&base!="alpine"{w.WriteHeader(400);json.NewEncoder(w).Encode(map[string]string{"error":"Base inválida"});return}
+  inventory,e:=InspectGuestInventory(root,base)
+  if e!=nil{w.WriteHeader(503);json.NewEncoder(w).Encode(map[string]string{"error":"Inventário indisponível"});return}
+  json.NewEncoder(w).Encode(inventory);return
+ }
  if r.URL.Path=="/runtime/setup-plan.json" {
   w.Header().Set("Content-Type","application/json")
   w.Header().Set("Cache-Control","no-store")
