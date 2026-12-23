@@ -1,4 +1,4 @@
-name: RENASCE Portable Multiplatform Beta 02 Desktop
+name: RENASCE Portable Multiplatform Beta 03 Desktop
 on:
   push:
     branches: [integracao-renasce]
@@ -59,6 +59,8 @@ jobs:
                   f.write_text(script, encoding='utf-8')
                   subprocess.run(['node','--check',str(f)],check=True)
           print('Checked',len(p.parts),'inline scripts')
+          for f in pathlib.Path('runtime/sdk').glob('*.js'):
+              subprocess.run(['node','--check',str(f)],check=True)
           PY
       - name: Assemble isolated experimental package
         run: |
@@ -79,7 +81,7 @@ jobs:
           find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RENASCE-Portable-Beta02-Desktop-${{ matrix.os }}-${{ matrix.arch }}
+          name: RENASCE-Portable-Beta03-Desktop-${{ matrix.os }}-${{ matrix.arch }}
           path: portable/
           retention-days: 7
           if-no-files-found: error
