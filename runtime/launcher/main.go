@@ -29,7 +29,7 @@ func main() {
  listener,err:=net.Listen("tcp","127.0.0.1:8765")
  if err!=nil {fmt.Println("Porta 8765 ocupada. Encerre a outra sessão RENASCE.",err);return}
  allowed:=map[string]bool{".md":true,".html":true,".js":true,".css":true,".json":true,".png":true,".jpg":true,".jpeg":true,".webp":true,".svg":true,".ico":true,".woff":true,".woff2":true,".mp3":true,".wav":true,".ogg":true,".pdf":true,".xml":true,".musicxml":true,".mid":true,".txt":true,".webmanifest":true,".gif":true,".m4a":true}
- fs:=http.FileServer(http.Dir(root))
+
  engine:=filepath.Join(root,"runtime","engine",runtime.GOOS+"-"+runtime.GOARCH,"renasce-engine")
  if runtime.GOOS=="windows" {engine+=".exe"}
  engineInfo,engineErr:=os.Lstat(engine)
@@ -71,6 +71,7 @@ func main() {
   return
  }
  if r.URL.Path=="/runtime/host.json" {w.Header().Set("Content-Type","application/json");w.Header().Set("Cache-Control","no-store");json.NewEncoder(w).Encode(map[string]interface{}{"os":runtime.GOOS,"arch":runtime.GOARCH,"cores":runtime.NumCPU(),"embeddedEngineAvailable":engineErr==nil});return}
+ if r.URL.Path=="/runtime/"||r.URL.Path=="/renasce/"||r.URL.Path=="/jogo-notas/" {r.URL.Path+="index.html"}
  if !strings.HasPrefix(r.URL.Path,"/runtime/")&&!strings.HasPrefix(r.URL.Path,"/renasce/")&&r.URL.Path!="/jogo-notas/index.html"&&r.URL.Path!="/assets/predio/parede-violoes.png"&&strings.Count(r.URL.Path,"/")>1 {http.NotFound(w,r);return}
  if strings.HasSuffix(strings.ToLower(r.URL.Path),".md") && r.URL.Path!="/LEIA-ME.md" && r.URL.Path!="/NATIVE-INSTALL.md" && r.URL.Path!="/runtime/sdk/MANUAL-CODIGO.md" && r.URL.Path!="/runtime/sdk/MANUAL-VISUAL.md" {http.NotFound(w,r);return}
  if !allowed[strings.ToLower(filepath.Ext(r.URL.Path))] {http.NotFound(w,r);return}
@@ -85,7 +86,9 @@ func main() {
   if e!=nil||st.Mode()&os.ModeSymlink!=0||(i<len(parts)-1&&!st.IsDir())||(i==len(parts)-1&&!st.Mode().IsRegular()){http.NotFound(w,r);return}
  }
  w.Header().Set("X-Content-Type-Options","nosniff")
- fs.ServeHTTP(w,r)
+ f,e:=os.Open(current);if e!=nil{http.NotFound(w,r);return};defer f.Close()
+ st,e:=f.Stat();if e!=nil||!st.Mode().IsRegular(){http.NotFound(w,r);return}
+ http.ServeContent(w,r,st.Name(),st.ModTime(),f)
  })}
  go func(){if e:=srv.Serve(listener);e!=nil&&e!=http.ErrServerClosed{fmt.Println(e)}}()
  url:="http://127.0.0.1:8765/runtime/index.html"
