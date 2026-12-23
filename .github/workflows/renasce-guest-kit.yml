@@ -1,0 +1,35 @@
+name: RENASCE Guest Preparation Kit
+on:
+  push:
+    branches: [integracao-renasce]
+    paths: ['runtime/guest/**', '.github/workflows/renasce-guest-kit.yml']
+permissions:
+  contents: read
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell scripts
+        run: |
+          for f in runtime/guest/*.sh; do sh -n "$f" || exit 1; done
+      - name: Validate PowerShell scripts
+        shell: pwsh
+        run: |
+          Get-ChildItem runtime/guest/*.ps1 | ForEach-Object {
+            $tokens=$null; $errors=$null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors) | Out-Null
+            if($errors.Count){throw ($errors | Out-String)}
+          }
+      - name: Assemble preparation kit
+        run: |
+          mkdir -p kit
+          cp runtime/guest/*.sh runtime/guest/*.ps1 kit/
+          printf '%s\n' 'RENASCE Guest Preparation Kit' 'Scripts experimentais; nao inclui QEMU, ISO ou disco instalado.' 'Nao execute scripts Linux no hospedeiro. Use uma VM descartavel.' 'Windows: use QEMU confiavel e ISO oficial verificada.' > kit/LEIA-ME.txt
+          cd kit
+          sha256sum *.sh *.ps1 LEIA-ME.txt > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RENASCE-Guest-Preparation-Kit
+          path: kit/
+          retention-days: 7
