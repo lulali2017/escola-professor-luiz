@@ -1,0 +1,44 @@
+name: RENASCE component tools
+on:
+  push:
+    branches: [integracao-renasce]
+    paths:
+      - 'tools/component-sign/**'
+      - 'tools/component-manifest/**'
+      - 'tools/guest-catalog/**'
+      - '.github/workflows/renasce-component-tools.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Build and smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          for tool in component-sign component-manifest guest-catalog; do
+            go build -o "$work/$tool" "tools/$tool/main.go"
+            go vet "tools/$tool/main.go"
+          done
+          mkdir "$work/qemu"
+          printf 'synthetic qemu fixture' > "$work/qemu/qemu-system-x86_64"
+          "$work/component-manifest" "$work/qemu" linux amd64 "$work/manifest.json"
+          printf 'synthetic ISO fixture' > "$work/debian.iso"
+          hash="$(sha256sum "$work/debian.iso" | cut -d ' ' -f1)"
+          "$work/guest-catalog" "$work/catalog.json" debian "$work/debian.iso" "$hash"
+          "$work/component-sign" keygen "$work/test-private" "$work/test-public"
+          "$work/component-sign" sign "$work/test-private" "$work/catalog.json" "$work/catalog.sig"
+          "$work/component-sign" sign "$work/test-private" "$work/manifest.json" "$work/manifest.sig"
+          test "$(wc -c < "$work/catalog.sig")" -eq 64
+          test "$(wc -c < "$work/manifest.sig")" -eq 64
+          if "$work/component-sign" sign "$work/test-private" "$work/catalog.json" "$work/catalog.sig"; then exit 1; fi
+          if "$work/guest-catalog" "$work/bad.json" debian "$work/debian.iso" "$(printf '%064d' 0)"; then exit 1; fi
+          test ! -e "$work/bad.json"
