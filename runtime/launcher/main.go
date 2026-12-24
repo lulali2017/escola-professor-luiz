@@ -27,13 +27,25 @@ func main() {
   root=filepath.Dir(root)
  }
  if _,e:=os.Stat(filepath.Join(root,"runtime","index.html"));e!=nil {fmt.Println("Pasta RENASCE não encontrada.");return}
- // Explicit console-only command; no web route or automatic execution.
+ // Explicit console-only commands; no web route or automatic execution.
  if len(os.Args)>1 {
-  if len(os.Args)!=3||os.Args[1]!="--create-disk"{fmt.Println("Uso: renasce --create-disk debian|alpine");return}
-  fmt.Println("Use somente um pacote QEMU cuja origem você já verificou.")
-  fmt.Println("A verificação automática da autenticidade do QEMU ainda não está disponível.")
-  fmt.Println("Comando experimental: criação desabilitada até integrar a autenticação do pacote.")
-  if ConfirmDiskCreation(bufio.NewReader(os.Stdin),os.Stdout,os.Args[2]){fmt.Println("Confirmação recebida; nenhum arquivo foi alterado.")}
+  action:=strings.TrimPrefix(os.Args[1],"--")
+  if len(os.Args)<3||os.Args[1]!="--"+action {fmt.Fprintln(os.Stderr,"Comando inválido");os.Exit(2)}
+  profile:="auto";ram,cpus:=0,0
+  switch action{
+  case "create-disk":
+   if len(os.Args)!=3{fmt.Fprintln(os.Stderr,"Uso: --create-disk debian|alpine");os.Exit(2)}
+  case "install-guest","start-guest":
+   if len(os.Args)!=6{fmt.Fprintln(os.Stderr,"Uso: --"+action+" debian|alpine perfil RAM-MiB CPUs");os.Exit(2)}
+   profile=os.Args[3]
+   var e1,e2 error
+   ram,e1=strconv.Atoi(os.Args[4]);cpus,e2=strconv.Atoi(os.Args[5])
+   if e1!=nil||e2!=nil||ram<512||ram%128!=0||cpus<1{fmt.Fprintln(os.Stderr,"RAM ou CPU inválida");os.Exit(2)}
+  default:fmt.Fprintln(os.Stderr,"Comando inválido");os.Exit(2)
+  }
+  ctx,cancel:=signal.NotifyContext(context.Background(),os.Interrupt)
+  defer cancel()
+  if e:=RunTrustedGuestOperation(ctx,root,action,os.Args[2],profile,ram,cpus,bufio.NewReader(os.Stdin),os.Stdout);e!=nil{fmt.Fprintln(os.Stderr,e);os.Exit(1)}
   return
  }
  listener,err:=net.Listen("tcp","127.0.0.1:8765")
