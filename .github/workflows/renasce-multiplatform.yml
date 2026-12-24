@@ -1,4 +1,4 @@
-name: RENASCE Portable Multiplatform Beta 04 R1 Desktop
+name: RENASCE Portable Multiplatform Beta 05 Desktop
 on:
   push:
     branches: [integracao-renasce]
@@ -81,7 +81,7 @@ jobs:
           find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RENASCE-Portable-Beta04-R1-Desktop-${{ matrix.os }}-${{ matrix.arch }}
+          name: RENASCE-Portable-Beta05-Desktop-${{ matrix.os }}-${{ matrix.arch }}
           path: portable/
           retention-days: 7
           if-no-files-found: error
