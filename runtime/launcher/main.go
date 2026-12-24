@@ -56,6 +56,12 @@ func main() {
   if e!=nil {w.WriteHeader(503);json.NewEncoder(w).Encode(map[string]string{"error":"Medição indisponível"});return}
   json.NewEncoder(w).Encode(report);return
  }
+ if r.URL.Path=="/runtime/guest-capabilities.json" {
+  w.Header().Set("Content-Type","application/json")
+  w.Header().Set("Cache-Control","no-store")
+  json.NewEncoder(w).Encode(map[string]interface{}{"version":1,"os":runtime.GOOS,"arch":runtime.GOARCH,"inventory":true,"createDisk":false,"installGuest":false,"startGuest":false,"importISO":false,"importQEMU":false,"reason":"Autenticação de produção e autorização nativa ainda não integradas"})
+  return
+ }
  if r.URL.Path=="/runtime/guest-inventory.json" {
   w.Header().Set("Content-Type","application/json")
   w.Header().Set("Cache-Control","no-store")
