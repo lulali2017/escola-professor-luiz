@@ -1,6 +1,7 @@
 package main
 
 import (
+ "bufio"
  "fmt"
  "net"
  "net/http"
@@ -26,6 +27,15 @@ func main() {
   root=filepath.Dir(root)
  }
  if _,e:=os.Stat(filepath.Join(root,"runtime","index.html"));e!=nil {fmt.Println("Pasta RENASCE não encontrada.");return}
+ // Explicit console-only command; no web route or automatic execution.
+ if len(os.Args)>1 {
+  if len(os.Args)!=3||os.Args[1]!="--create-disk"{fmt.Println("Uso: renasce --create-disk debian|alpine");return}
+  fmt.Println("Use somente um pacote QEMU cuja origem você já verificou.")
+  fmt.Println("A verificação automática da autenticidade do QEMU ainda não está disponível.")
+  fmt.Println("Comando experimental: criação desabilitada até integrar a autenticação do pacote.")
+  if ConfirmDiskCreation(bufio.NewReader(os.Stdin),os.Stdout,os.Args[2]){fmt.Println("Confirmação recebida; nenhum arquivo foi alterado.")}
+  return
+ }
  listener,err:=net.Listen("tcp","127.0.0.1:8765")
  if err!=nil {fmt.Println("Porta 8765 ocupada. Encerre a outra sessão RENASCE.",err);return}
  allowed:=map[string]bool{".md":true,".html":true,".js":true,".css":true,".json":true,".png":true,".jpg":true,".jpeg":true,".webp":true,".svg":true,".ico":true,".woff":true,".woff2":true,".mp3":true,".wav":true,".ogg":true,".pdf":true,".xml":true,".musicxml":true,".mid":true,".txt":true,".webmanifest":true,".gif":true,".m4a":true}
