@@ -59,7 +59,10 @@ func main() {
  if r.URL.Path=="/runtime/guest-capabilities.json" {
   w.Header().Set("Content-Type","application/json")
   w.Header().Set("Cache-Control","no-store")
-  json.NewEncoder(w).Encode(map[string]interface{}{"version":1,"os":runtime.GOOS,"arch":runtime.GOARCH,"inventory":true,"createDisk":false,"installGuest":false,"startGuest":false,"importISO":false,"importQEMU":false,"reason":"Autenticação de produção e autorização nativa ainda não integradas"})
+  _,_,keyErr:=productionComponentKeys()
+  reason:="Autorização nativa ainda não integrada"
+  if keyErr!=nil{reason=keyErr.Error()}
+  json.NewEncoder(w).Encode(map[string]interface{}{"version":1,"os":runtime.GOOS,"arch":runtime.GOARCH,"inventory":true,"productionKeysAvailable":keyErr==nil,"createDisk":false,"installGuest":false,"startGuest":false,"importISO":false,"importQEMU":false,"reason":reason})
   return
  }
  if r.URL.Path=="/runtime/guest-inventory.json" {
