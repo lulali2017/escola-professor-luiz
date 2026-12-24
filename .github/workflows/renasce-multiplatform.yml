@@ -1,4 +1,4 @@
-name: RENASCE Portable Multiplatform Beta 04 Desktop
+name: RENASCE Portable Multiplatform Beta 04 R1 Desktop
 on:
   push:
     branches: [integracao-renasce]
@@ -29,7 +29,7 @@ jobs:
       - name: Test and compile
         working-directory: runtime/launcher
         run: |
-          go test ./...
+          go test -v ./...
           go vet ./...
           mkdir -p ../../portable
           CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -trimpath -ldflags="-s -w" -o ../../portable/${{ matrix.exe }} .
@@ -81,7 +81,7 @@ jobs:
           find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RENASCE-Portable-Beta04-Desktop-${{ matrix.os }}-${{ matrix.arch }}
+          name: RENASCE-Portable-Beta04-R1-Desktop-${{ matrix.os }}-${{ matrix.arch }}
           path: portable/
           retention-days: 7
           if-no-files-found: error
